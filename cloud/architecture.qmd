@@ -5,7 +5,7 @@ description: "Follow a VM from the browser to its first login and see where each
 
 ```{=html}
 <nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="architecture.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="architecture-ko.html">한국어</a></nav>
-<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html" aria-current="page">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html" aria-current="page">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="paths.html">File locations</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
 ```
 
 ## Two Macs and a guest {#computers}

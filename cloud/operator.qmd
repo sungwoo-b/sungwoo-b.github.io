@@ -5,7 +5,7 @@ description: "Manage HTTPS, users, permissions, disk changes, monitoring and rec
 
 ```{=html}
 <nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="operator.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="operator-ko.html">한국어</a></nav>
-<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html" aria-current="page">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="paths.html">File locations</a><a href="operator.html" aria-current="page">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
 ```
 
 ::: {.route}
@@ -203,6 +203,8 @@ Look for `Prepared for Mac restart`, `stopped` and `armed`. Restart the mini fro
 Check `Mac restart recovery: verified` and the original machine ID. Recheck [guest login](verify.qmd#guest), scheduled samples and both web routes. After eight continuous hours, run `/usr/bin/python3 -I -B server/ops.py overnight vm-10`. To disable future automatic starts, use `recovery vm-10 off`.
 
 If the admin site fails, open the [private SSH tunnel](build.qmd#tunnel) and enter `http://127.0.0.1:18081/console/login`. Offsite, first confirm the management network and `mini-01` alias work. Run `status` and `health`, then [check web errors](errors.qmd#web).
+
+Review [what to retain](paths.qmd#retain) and [where accounts and audit events live](paths.qmd#accounts) before planning cleanup.
 
 ## 7. Deploy an update {#part-13}
 

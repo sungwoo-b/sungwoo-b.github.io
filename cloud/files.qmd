@@ -7,7 +7,7 @@ resources:
 
 ```{=html}
 <nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="files.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="files-ko.html">한국어</a></nav>
-<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html" aria-current="page">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html" aria-current="page">Source files</a><a href="paths.html">File locations</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
 ```
 
 ## Save the files one by one {#recipe}
@@ -104,6 +104,8 @@ if info.st_size != BASE_BYTES or stat.S_IMODE(info.st_mode) != 0o400:
 ```
 
 The original Korean message asks you to check the RAW image size and read-only mode. In `host.py`, `base_digest` checks the file type, owner, size and permissions before hashing it. `0o400` uses octal notation. A writable or unexpected source stops the clone.
+
+[Follow an edit into a release](paths.qmd#deploy) to see which files are built on the laptop and what runs on the host.
 
 ## Files the build produces for you {#part-8}
 

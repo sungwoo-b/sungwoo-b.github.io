@@ -43,6 +43,7 @@ execute:
 | Goal | Go to |
 |---|---|
 | I already have the tools. Give me the commands. | [Quick start and source ZIP](../cloud/quick.qmd) |
+| Where are my sources, accounts and VM disks? | [File locations and cleanup guide](../cloud/paths.qmd) |
 | I want to write each file myself. | [Source browser with save paths](../cloud/files.qmd) |
 | The server is up. How can I tell if it works? | [Test checklist and expected results](../cloud/verify.qmd) |
 | A command stopped or an error appeared. | [Find the symptom](../cloud/errors.qmd) |

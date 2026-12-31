@@ -1,0 +1,271 @@
+---
+title: "Where files live and services run"
+description: "Trace a dashboard edit from the MacBook to the Mac mini. Find accounts, VM disks and backups, then check what is safe to clean up."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="paths.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="paths-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="paths.html" aria-current="page">File locations</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+::: {.route}
+**Where does my work go?** Edit the dashboard on the MacBook. The mini serves the last deployed build. A file saved inside Ubuntu lives on that guest’s disk. Publishing a guide to GitHub Pages updates the documentation alone.
+:::
+
+## 1. Find the right copy {#which-copy}
+
+| What you want to change | Start here | Check the result |
+|---|---|---|
+| A dashboard button or the Mac mini drawing | MacBook, `server/console-ui/src/` | Rebuild the UI and deploy CloudAPI. Reload the correct portal. |
+| Login, roles or quotas | MacBook, `server/CloudAPI/src/main/` and the relevant Python helper | Run the API tests and verify with two lab accounts. |
+| VM power, virtual devices or restart policy | MacBook, `server/CloudHost/` | Schedule a host service update with every VM stopped. |
+| The public hostnames and paths | MacBook, `server/gateway/` and the tunnel route in Cloudflare | Verify both portals and their rejected paths. |
+| A program installed in Ubuntu | Guest shell, under the guest account or a mounted volume | Reconnect to the same machine ID and check the file. |
+| This guide | Pages repository, `project/mini-cloud.qmd` and `cloud/` | Render locally, then check the Pages deployment. |
+
+A path starting with `~` belongs to the account running that command. On the MacBook that is your own home. On the mini it is `/Users/cloudops`. After connecting to Ubuntu it is the guest user’s home. Use `whoami`, `hostname` and `pwd` whenever the prompt is ambiguous.
+
+## 2. MacBook source tree {#source}
+
+The original project kept deployment code, audit scripts and documentation together in a private workspace. The public [lab archive](quick.qmd#download) contains a selection for clean machines. Its preferred root is `~/Projects/mini-cloud`. If you keep your own checkout elsewhere, substitute that path in the first `cd`. The file writer in the [source browser](files.qmd#recipe) uses the lab path.
+
+```text
+<workspace>/
+├── get-started.sh    first-vm.py    portal.py
+├── README.md         SHA256SUMS
+├── examples/
+│   ├── 08-image/
+│   ├── 08-instance/
+│   └── 09-cli/Sources/cloud/host.py
+└── server/
+    ├── install.py    remote.py    install-jdk.py
+    ├── install-api.py    api_remote.py    console-user.py
+    ├── ops.py    operations.py    backups.py    ssh-client.py
+    ├── CloudHost/
+    │   ├── CloudHost.swift    Instance.swift
+    │   └── ControlSocket.swift    Recovery.swift
+    ├── CloudAPI/
+    │   ├── pom.xml    provision.py    power.py    data_volumes.py
+    │   └── src/
+    │       ├── main/java/local/cloudvm/api/
+    │       ├── main/resources/
+    │       └── test/
+    ├── console-ui/
+    │   ├── src/    package.json    package-lock.json
+    │   └── vite.config.js
+    └── gateway/
+        ├── nginx.conf    cloud-api.conf    render.py
+        └── service.py    admin_service.py    tunnel_service.py
+```
+
+The tree shows selected files from the lab. **To locate an existing project**, search Finder for `install-api.py` and open the parent of `server`. In this project the original workspace has `server`, `examples`, `audit` and `guide` side by side. The nested `guide/mini-cloud/server` belongs to the lab copy. Select a folder in Finder and press **Option+Command+C** to copy its full path.
+
+The Pages checkout lives in a separate folder on the MacBook. Look for both `_quarto.yml` and `project/mini-cloud.qmd` under a path such as `~/Desktop/<GitHub username>.github.io/`. If you edit a chapter under `guide/site/`, copy it to the same relative path in the checkout. Use `git diff` and `git status` to review edits and new files. The two folders do not sync automatically.
+
+For a fresh lab, extract the archive and check its location in a local MacBook terminal.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+pwd &&
+ls -d server/CloudHost server/CloudAPI server/console-ui server/gateway &&
+test -f examples/09-cli/Sources/cloud/host.py &&
+printf 'Workspace: OK\n'
+```
+
+`pwd` prints the resolved directory. `ls -d` shows the folders themselves. `test -f` checks the shared VM helper. The final line appears only if all checks succeed. For a missing path, look for a nested extraction directory or a different checkout before creating anything.
+
+**Keep the complete private workspace.** In the original build, `server/install.py` also reads `examples/09-cli/.cloud-lab/mini-01-before-vm-03.json`. That private baseline is specific to the original equipment. The lab uses an empty machine list instead. Both editions still import `examples/09-cli/Sources/cloud/host.py` when packaging a release. Deleting `examples/` breaks later deployments.
+
+| Original workspace or laptop | Contents and handling |
+|---|---|
+| `server/tests/` and `audit/` | Development tests and host inspection tools. Some are specific to the original deployment. |
+| `guide/mini-cloud/` | Clean-install source assembled for publication. It has its own installation rules. |
+| `guide/site/` and `guide/tools/` | Documentation working copy and scripts for the source viewer, packaging and checks. |
+| Separate Pages checkout | English entry in `project/mini-cloud.qmd`, Korean entry in `cloud/mini-cloud-ko.qmd`, paired chapters under `cloud/`. Edit the QMD sources. Quarto produces `_site/`. |
+| `~/.ssh/` | Client configuration, host key records and identity files. Register the public `.pub` file. Keep private keys off the site and outside the project tree. |
+| `~/Library/Application Support/CloudAlerts/` | Optional laptop notification helper in the original installation. The mini has its own scheduled monitor. |
+
+## 3. Follow an edit into a release {#deploy}
+
+For a concrete example, start with `server/console-ui/src/MacMini.jsx`. This is the console drawing. The website diagram is a separate static SVG in `cloud/map.svg`.
+
+1. **Edit on the MacBook.** Change the React component or its CSS. Text shared with the API lives in `server/CloudAPI/src/main/resources/labels_en.properties` and `labels_ko.properties`.
+2. **Build on the MacBook.** The lab’s `bash get-started.sh ui` runs `npm ci` followed by `npm run build`. Vite writes `dashboard.js`, `dashboard.css`, `framework.js` and `rolldown-runtime.js` under `server/CloudAPI/src/main/resources/ui/`. These generated files can be overwritten on the next build.
+3. **Package for SSH.** `server/install-api.py` collects the selected Java sources, tests, Python helpers, resources and built UI. A source edit alone leaves the active mini unchanged.
+4. **Build on the mini.** `api_remote.py` stages the project, runs Maven and checks the test reports. After successful checks it stages `cloud-api.jar` with the helper scripts and a checksum. The installer points the API job to a release directory and checks the service.
+5. **Verify the result.** Save open work before a switch. An API restart ends in-memory web sessions. Sign in again, check the edited screen and run the [acceptance checks](verify.qmd#smoke). If the old UI remains, compare the built files and active release before trying another upgrade.
+
+For changes to Swift, `server/install.py` sends a different bundle. `server/remote.py` builds and signs CloudHost on the mini. The Nginx deployment stages a binary and rendered configuration for each portal. Follow the [update sequence](operator.qmd#part-13) only for the matching edition. Never run first-install initialization over an existing host.
+
+## 4. Mac mini programs and automatic startup {#services}
+
+These paths belong to the `cloudops` account. `<release>` represents a directory name derived from the packaged contents. Each service has its own value. Optional services appear after configuration.
+
+```text
+/Users/cloudops/Library/
+├── Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home/bin/java
+├── LaunchAgents/
+└── Application Support/
+    ├── CloudHost/<release>/
+    │   ├── CloudHost
+    │   ├── baseline.json
+    │   └── limits.json
+    ├── CloudAPI/
+    │   ├── <release>/
+    │   │   ├── cloud-api.jar    jar.sha256
+    │   │   ├── host.py    provision.py    power.py    ssh_gateway.py
+    │   │   └── reader.key    admin.key
+    │   ├── console-users/    console-keys/    console-mfa/
+    │   ├── operations/audit/
+    │   └── maven-repo/
+    ├── CloudGateway/<release>/
+    │   └── nginx    nginx.conf    cloud-api.conf    domain
+    ├── CloudAdminGateway/<release>/
+    │   └── nginx    nginx.conf    cloud-api.conf    account
+    └── CloudTunnel/tenant.token
+```
+
+The files under `~/Library/LaunchAgents/` tell macOS which program to launch for this user. Signing in to the desktop starts the configured jobs. Screen lock leaves the session active. After a Mac reboot, disk unlock and desktop sign-in may still require someone on site.
+
+| Job file | What runs | Where to check |
+|---|---|---|
+| `local.cloudvm.host.plist` | Swift VM controller | `~/CloudData/run/host.sock` |
+| `local.cloudvm.api.plist` | Java serving the API and React console | `127.0.0.1:18080` |
+| `local.cloudvm.gateway.plist` | Tenant Nginx | `127.0.0.1:18090` |
+| `local.cloudvm.admin-gateway.plist` | Admin Nginx | `127.0.0.1:18091` |
+| `local.cloudvm.tunnel.plist` | `/opt/homebrew/bin/cloudflared` | Connector readiness at `127.0.0.1:18092/ready` |
+| `local.cloudvm.health.plist` | `~/CloudData/health/monitor.py` every five minutes | Timestamp in `health/history.json` |
+
+### Which release is registered? {#active}
+
+Open a **MacBook terminal** after [configuring SSH](build.qmd#ssh). This reads selected launch settings and job states. It does not start jobs or print credential files.
+
+```bash
+ssh -T -o StrictHostKeyChecking=yes -o ForwardAgent=no -o ClearAllForwardings=yes mini-01 /bin/sh -s <<'HOST'
+set -eu
+test "$(id -un)" = cloudops
+cd "$HOME/Library/LaunchAgents"
+for service in host api gateway admin-gateway tunnel health
+do
+  label="local.cloudvm.$service"
+  file="$label.plist"
+  if [ ! -f "$file" ]; then
+    printf '%s  no plist\n' "$label"
+    continue
+  fi
+  case "$service" in
+    api|gateway|admin-gateway) field=WorkingDirectory ;;
+    health) field=ProgramArguments.3 ;;
+    *) field=ProgramArguments.0 ;;
+  esac
+  printf '%s  ' "$label"
+  /usr/bin/plutil -extract "$field" raw -o - "$file"
+  /bin/launchctl print "gui/$(id -u)/$label" 2>/dev/null |
+    /usr/bin/awk '/^[[:space:]]*state = / {print; seen=1; exit} END {if (!seen) print "  state unavailable"}'
+done
+HOST
+```
+
+The quoted `HOST` delimiter leaves `$HOME` for the remote shell. `-T` skips a terminal. The SSH options require the known host and disable agent and port forwarding. `plutil` extracts only the configured directory or program path. `launchctl` reports the loaded job’s state separately. Folder modification time alone cannot identify the active build.
+
+Expect the configured path and `state = running` for each continuous service. A timed health job may show `not running` between samples. `no plist` can be normal before enabling a feature. For `state unavailable`, confirm the desktop login and job registration. A plist on disk alone cannot prove that a service responds.
+
+## 5. Accounts, sessions and audit history {#accounts}
+
+All paths below start at `~/Library/Application Support/CloudAPI/` on the mini. Account and history directories sit beside the release directories. This lets a software upgrade preserve them.
+
+| Location | What it contains |
+|---|---|
+| `console-users/<user>.json` | User ID, role, password verifier and account settings including applicable permissions and quotas. Use the console to reset a password. |
+| `console-keys/<user>.json` | Saved SSH public keys, labels and fingerprints for the operator. The client retains the private key. |
+| `console-mfa/` | Authenticator enrollment and recovery state. The encrypted vault and its key must be protected together. |
+| `operations/` | Request records and outcomes. Use the request ID before retrying a change. |
+| `operations/audit/current.jsonl` and `previous.jsonl` | Current and rotated audit events when present. Compare actor, target, time and outcome in the audit screen. |
+| `<release>/reader.key` and `admin.key` | Private service credentials. Keep the entire release out of the public archive. |
+
+Browser sessions live in the API process. Signing in again after an API switch is expected. A VM backup covers different data. Prepare a separate protected recovery plan for the account store and deployment settings.
+
+## 6. The guest disk and recovery files {#data}
+
+The first install creates only the initial directories. Later actions add the other entries. `vm-10` is an example. Do not create these paths by hand to make a check pass.
+
+```text
+/Users/cloudops/CloudData/
+├── images/ubuntu-26.04-arm64/20261212/base/
+├── instances/vm-10/
+│   ├── disk.raw    instance.json    MachineIdentifier
+│   ├── efi.nvram    mac-address.txt
+│   ├── seed/    seed.iso
+│   └── deletion-protection.json
+├── volumes/<volume-id>/
+│   ├── data.raw
+│   └── volume.json
+├── deleted/<machine-id>/
+├── backups/<backup-id>/manifest.json
+├── config-backups/    volume-backups/
+├── restores/    recovery/    recovery-checks/
+├── guest-access/    key-bindings/    host-jobs/
+├── health/monitor.py    health/history.json
+├── logs/cloudhost.log    logs/cloudapi.log
+└── run/host.sock
+```
+
+| Event | What changes |
+|---|---|
+| Create a VM | The host uses the verified image under `images/`. Ubuntu and files on its root filesystem live in `disk.raw`. `instance.json` describes the VM. Keep the identifier, EFI state and seed files with it. The protection file depends on the VM’s settings. |
+| Attach a data disk | `volumes/<volume-id>/data.raw` holds its data and `volume.json` describes it. `instance.json` tracks the attachment. A file in `/mnt/data01` lands there only while the volume is mounted. Check `findmnt /mnt/data01` in Ubuntu first. |
+| Resize or archive | `config-backups/` stores previous configurations. `volume-backups/` can hold pre-expansion disk copies. `deleted/` contains removal records and may still contain a retained disk. |
+| Back up or restore | `backups/` stores the manifest and files for each backup. `restores/` stages temporary copies. `recovery-checks/` contains receipts. A receipt alone cannot restore data. See [offline and SSD checks](operator.qmd#backup). |
+| Change boot or access rules | `recovery/` keeps restart policy. `guest-access/` holds relay policy. `key-bindings/` preserves key reservations, including ones that can outlive a VM. |
+| Investigate a failure | Compare `host-jobs/`, `health/` and the host and API logs with audit timestamps. Each gateway writes its own `error.log` in its application folder. `run/` holds local communication sockets. |
+
+### Check capacity and service health {#inspect}
+
+Start on the MacBook. This checks disk usage on the mini without printing account or key contents. On a large archive `du` may take time.
+
+```bash
+ssh -T -o StrictHostKeyChecking=yes -o ForwardAgent=no -o ClearAllForwardings=yes mini-01 /bin/sh -s <<'HOST'
+set -eu
+test "$(id -un)" = cloudops
+cd "$HOME/CloudData"
+pwd
+df -h .
+for name in images instances volumes backups deleted restores logs health
+do
+  if [ -d "$name" ]; then
+    du -sh "$name"
+  else
+    printf '%s  absent\n' "$name"
+  fi
+done
+if [ -S run/host.sock ]; then
+  printf 'Control socket present\n'
+fi
+HOST
+```
+
+`df -h .` shows free space on the containing filesystem. `du -sh` summarizes allocated blocks by directory. Sparse files and shared blocks can make these totals differ from the advertised capacity of virtual disks. `absent` may be normal for unused features. A socket file alone is insufficient evidence of a healthy process.
+
+From the matching lab checkout, check the API and host next.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+/usr/bin/python3 -I -B server/install-api.py --status &&
+/usr/bin/python3 -I -B server/ops.py health
+```
+
+Look for `CloudAPI: ready`, `CloudHost: ready` and `Health: OK`. If any check fails, save the first error and [inspect the affected service](errors.qmd#web) before changing anything.
+
+## 7. What can be cleaned up? {#retain}
+
+| Decision | Examples | Prerequisite |
+|---|---|---|
+| Rebuild locally | Quarto `_site/` and `.quarto/`, the frontend `node_modules/` and generated UI files | Keep source, assets and the lockfile. Confirm you can reproduce the output in another directory. Reinstalling dependencies may require internet access. |
+| Review first | Old releases, Maven cache, rotated logs, pre-change copies, retained disks, backup sets and unfinished restores | Identify the active release, retention rules, user ownership, pending jobs and rollback needs. Confirm an independent restore before retiring the last good copy. |
+| Keep together | VM directories, attached and detached volumes, account and MFA state, private keys, policies, images, installation markers and launch settings | Use the matching management tools. Keep private recovery material in a protected location separate from public source. |
+
+An empty instance list says nothing about detached disks, archived machines or backups. Before retiring data, compare machine and volume IDs, owner and backup ID. After any approved cleanup, recheck the inventory, free space, login and [a sample file](user.qmd#persist).
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

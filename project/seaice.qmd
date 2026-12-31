@@ -539,7 +539,7 @@ penguin_23_avg = penguin_23.groupby(['BirdId', 'DateGMT']).agg({'Latitude': 'mea
 
 # Add Color
 unique_birds = penguin_23_avg['BirdId'].unique()
-colors = plt.cm.get_cmap('Spectral', len(unique_birds))
+colors = plt.get_cmap('Spectral', len(unique_birds))
 bird_colors = {bird: colors(i) for i, bird in enumerate(unique_birds)}
 
 # Map
@@ -551,7 +551,7 @@ ax.coastlines(resolution='50m')
 ax.set_extent([-1500000.0, 500000.0, 2000000.0, 3500000.0], crs=crs_epsg)
 ax.gridlines(draw_labels=True, dms=True, x_inline=False, y_inline=True)
 
-ax.pcolormesh(da['xgrid'], da['ygrid'], sample_sea_ice,
+cs = ax.pcolormesh(da['xgrid'], da['ygrid'], sample_sea_ice,
               cmap=plt.cm.Blues, transform=ccrs.NorthPolarStereo(true_scale_latitude=-70, central_longitude=0))
 
 for bird_id, group in penguin_23_avg.groupby('BirdId'):

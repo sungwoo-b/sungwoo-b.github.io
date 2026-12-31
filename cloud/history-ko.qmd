@@ -7,7 +7,7 @@ description: "2026년 12월의 구축과 시험 기록. 실패한 시도와 수�
 
 ```{=html}
 <nav class="lang-switch" aria-label="언어 선택"><a class="lang-button" data-lang="en" lang="en" hreflang="en" href="history.html">English</a><a class="lang-button active" data-lang="ko" lang="ko" hreflang="ko" aria-current="page" href="history-ko.html">한국어</a></nav>
-<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html" aria-current="page">구축 기록</a></nav>
+<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="paths-ko.html">저장 위치</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html" aria-current="page">구축 기록</a></nav>
 ```
 
 ::: {.route}

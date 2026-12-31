@@ -7,7 +7,7 @@ description: "사용자와 권한, HTTPS, 장애 대응, 백업과 복구를 한
 
 ```{=html}
 <nav class="lang-switch" aria-label="언어 선택"><a class="lang-button" data-lang="en" lang="en" hreflang="en" href="operator.html">English</a><a class="lang-button active" data-lang="ko" lang="ko" hreflang="ko" aria-current="page" href="operator-ko.html">한국어</a></nav>
-<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="operator-ko.html" aria-current="page">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html">구축 기록</a></nav>
+<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="paths-ko.html">저장 위치</a><a href="operator-ko.html" aria-current="page">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html">구축 기록</a></nav>
 ```
 
 ::: {.route}
@@ -202,6 +202,8 @@ read -r MACHINE
 `Mac restart recovery: verified`와 동일한 머신 ID를 대조한다. [게스트 로그인](verify-ko.qmd#guest), 예약 수집과 양쪽 웹 경로도 다시 확인한다. 8시간 이상 유지했다면 `/usr/bin/python3 -I -B server/ops.py overnight vm-10`으로 기록을 검토한다. 앞으로 자동 시작이 필요 없다면 `recovery vm-10 off`를 사용한다.
 
 외부 관리자 페이지에 장애가 나면 맥북에서 [사설 터널](build-ko.qmd#tunnel)을 열고 `http://127.0.0.1:18081/console/login`으로 접속한다. 사무실 밖에서는 관리용 사설망과 `mini-01` 별칭이 먼저 동작해야 한다. `status`와 `health`를 점검한 후 [오류별 조치](errors-ko.qmd#web)를 따른다.
+
+[정리 전 확인할 항목](paths-ko.qmd#retain)과 [계정 및 감사 기록 경로](paths-ko.qmd#accounts)를 먼저 읽는다.
 
 ## 7. 변경을 배포할 때 {#part-13}
 

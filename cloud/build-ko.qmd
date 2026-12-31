@@ -7,7 +7,7 @@ description: "실행하는 컴퓨터와 파일을 저장할 위치, 명령의 �
 
 ```{=html}
 <nav class="lang-switch" aria-label="언어 선택"><a class="lang-button" data-lang="en" lang="en" hreflang="en" href="build.html">English</a><a class="lang-button active" data-lang="ko" lang="ko" hreflang="ko" aria-current="page" href="build-ko.html">한국어</a></nav>
-<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html" aria-current="page">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html">구축 기록</a></nav>
+<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html" aria-current="page">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="paths-ko.html">저장 위치</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html">구축 기록</a></nav>
 ```
 
 ::: {.route}
@@ -257,6 +257,8 @@ bash get-started.sh status
 ```
 
 계정 폴더에는 비밀번호 검증과 인증에 필요한 민감한 자료가 있다. 이를 직접 편집하거나 Git에 올리지 않는다. `seed.iso`는 첫 부팅 때 사용자와 공개키를 전달한다. `disk.raw`는 사용자 파일이 들어 있는 실제 가상 디스크다.
+
+[저장 위치와 자동 실행](paths-ko.qmd#services)에서 각 서비스의 등록 경로와 현재 상태를 확인하고, [디스크와 복구 파일](paths-ko.qmd#data)에서 백업과 보관 사본을 구분한다.
 
 ## 7. 사설 콘솔 터널의 명령을 해석하기 {#tunnel}
 
