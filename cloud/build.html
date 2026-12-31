@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Prepare the two computers, create the project files and follow each installation command through to a working Ubuntu login.">
+
+<title>02. From an empty Mac mini to first boot – Sungwoo</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="book.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Sungwoo</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../project.html"> 
+<span class="menu-text">Project</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../statistics.html"> 
+<span class="menu-text">Statistics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../note.html"> 
+<span class="menu-text">Note</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#tools" id="toc-tools" class="nav-link active" data-scroll-target="#tools">1. Prepare both Macs</a></li>
+  <li><a href="#ssh" id="toc-ssh" class="nav-link" data-scroll-target="#ssh">2. Establish SSH access to the mini</a>
+  <ul class="collapse">
+  <li><a href="#part-3" id="toc-part-3" class="nav-link" data-scroll-target="#part-3">Verify two different fingerprints</a></li>
+  <li><a href="#part-4" id="toc-part-4" class="nav-link" data-scroll-target="#part-4">Write the SSH configuration</a></li>
+  <li><a href="#part-5" id="toc-part-5" class="nav-link" data-scroll-target="#part-5">Register the public key once</a></li>
+  </ul></li>
+  <li><a href="#workspace" id="toc-workspace" class="nav-link" data-scroll-target="#workspace">3. Write the project files</a></li>
+  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">4. Prepare storage and the Ubuntu image</a></li>
+  <li><a href="#host" id="toc-host" class="nav-link" data-scroll-target="#host">5. Build the UI and virtualization service</a></li>
+  <li><a href="#api" id="toc-api" class="nav-link" data-scroll-target="#api">6. Install the API and create an operator</a>
+  <ul class="collapse">
+  <li><a href="#part-10" id="toc-part-10" class="nav-link" data-scroll-target="#part-10">Files on the Mac mini</a></li>
+  </ul></li>
+  <li><a href="#tunnel" id="toc-tunnel" class="nav-link" data-scroll-target="#tunnel">7. Understand the private SSH tunnel</a></li>
+  <li><a href="#first-boot" id="toc-first-boot" class="nav-link" data-scroll-target="#first-boot">8. Create and boot the first VM</a>
+  <ul class="collapse">
+  <li><a href="#part-13" id="toc-part-13" class="nav-link" data-scroll-target="#part-13">Sign in to Ubuntu for the first time</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">02. From an empty Mac mini to first boot</h1>
+</div>
+
+<div>
+  <div class="description">
+    Prepare the two computers, create the project files and follow each installation command through to a working Ubuntu login.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="build.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="build-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html" aria-current="page">Build</a><a href="files.html">Source files</a><a href="paths.html">File locations</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+<div class="route">
+<p><strong>Choose one installation path.</strong> If you ran <code>first</code> in the <a href="../cloud/quick.html">quick start</a>, skip the steps that already succeeded. This guide starts with a fresh host. Keep the lab installer away from a machine that already serves users.</p>
+</div>
+<section id="tools" class="level2">
+<h2 class="anchored" data-anchor-id="tools">1. Prepare both Macs</h2>
+<p>The mini runs the VMs. The MacBook is your workstation. Unless a step names another machine, use a local MacBook Terminal window, <strong>tab A</strong>. The examples omit the shell prompt. Use <code>whoami</code> and <code>hostname</code> whenever you are unsure where a command will run.</p>
+<p>Open Terminal on <strong>each Mac</strong> and run these checks.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">whoami</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-sm</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sw_vers</span> <span class="at">-productVersion</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">xcode-select</span> <span class="at">-p</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">xcrun</span> swiftc <span class="at">--version</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">--version</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><code>uname -s</code> prints the kernel name. <code>-m</code> prints the architecture. Expect <code>Darwin arm64</code> on both. If Terminal reports <code>x86_64</code> under Rosetta, reopen it in native mode.</li>
+<li><code>xcode-select -p</code> prints the developer tool path. If it fails, run <code>xcode-select --install</code> on that Mac and finish the installer. <code>xcrun</code> locates a compiler in the selected toolchain. You need Swift 6 and an SDK with the Virtualization framework. For compiler errors on an older system, check macOS and Xcode versions first.</li>
+<li><code>df -h</code> shows space in readable units. Allow for temporary conversions on the MacBook and the base images, JDK, builds, VM disks and backups on the mini. A practical starting budget is 10 GB free on the MacBook and 50 GB free on the mini. The installer checks disk space again before creating the VM.</li>
+</ul>
+<p><strong>On the mini</strong>, sign in as a Mac administrator. In System Settings → Users &amp; Groups → Add User, create a standard account with the short name <code>cloudops</code>. Sign in to the desktop with that account and open Terminal there.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span> <span class="at">-un</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sysctl</span> <span class="at">-n</span> kern.hv_support</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">launchctl</span> print <span class="st">"gui/</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-u</span><span class="va">)</span><span class="st">"</span> <span class="op">&gt;</span>/dev/null <span class="kw">&amp;&amp;</span> <span class="bu">echo</span> <span class="st">'GUI ready'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Expect <code>cloudops</code>, <code>/Users/cloudops</code>, <code>1</code> and <code>GUI ready</code>. <code>sysctl -n</code> prints only the value of the virtualization support flag. <code>$(id -u)</code> supplies the numeric user ID for the login session. The services use that desktop session, so an SSH session alone is insufficient. Check the sleep settings while connected to power. Lock the screen when leaving and keep the desktop session signed in.</p>
+<p><strong>On the MacBook</strong>, use the <a href="https://docs.brew.sh/Installation">Homebrew installation instructions</a> if needed, including the final PATH setup. Install GnuPG, QEMU and Node.js, or just check their versions if they are installed.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install gnupg qemu node</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gpg</span> <span class="at">--version</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">gpg</span> <span class="at">--dump-options</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-x</span> <span class="at">--</span> <span class="st">'--assert-signer'</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">qemu-img</span> <span class="at">--version</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> <span class="at">--version</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Look for <code>--assert-signer</code> in the GnuPG output. Use Node 22.12 or later. <code>grep -x</code> matches the entire line. The standalone <code>--</code> makes the next argument a search string even though it begins with a dash. The mini can complete this private setup without Homebrew.</p>
+</section>
+<section id="ssh" class="level2">
+<h2 class="anchored" data-anchor-id="ssh">2. Establish SSH access to the mini</h2>
+<section id="part-3" class="level3">
+<h3 class="anchored" data-anchor-id="part-3">Verify two different fingerprints</h3>
+<p>Enable <a href="https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac">Remote Login</a> under System Settings → General → Sharing on the mini. Limit access to <code>cloudops</code> and record the private address. Keep the router ports closed. Read this value directly in Terminal <strong>on the mini</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-lf</span> /etc/ssh/ssh_host_ed25519_key.pub</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This identifies the <strong>server</strong>. <code>-l</code> prints a fingerprint and <code>-f</code> specifies the file. Now create a key on the <strong>MacBook</strong> to identify the person connecting.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 700 <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> ! <span class="at">-e</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> ! <span class="at">-e</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519.pub"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-t</span> ed25519 <span class="at">-a</span> 64 <span class="at">-f</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519"</span> <span class="at">-C</span> operator@mini-01</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Choose a passphrase. <code>-t</code> selects the key type. <code>-a 64</code> sets the number of rounds used when protecting the private key with its passphrase. <code>-C</code> adds a label. Share only the <code>.pub</code> file. If a key already exists, check what it belongs to before proceeding. Keep private keys out of GitHub, web forms and messages.</p>
+</section>
+<section id="part-4" class="level3">
+<h3 class="anchored" data-anchor-id="part-4">Write the SSH configuration</h3>
+<p>Run <code>nano "$HOME/.ssh/config"</code> on the MacBook. Preserve existing entries. Check for an existing alias and put the new block above any catch-all <code>Host *</code> section. Replace the example <code>192.0.2.10</code> with the mini’s actual private IP.</p>
+<pre class="text"><code>Host mini-01
+    HostName 192.0.2.10
+    User cloudops
+    IdentityFile ~/.ssh/mini-01_ed25519
+    IdentitiesOnly yes
+    ForwardAgent no</code></pre>
+<p>Press Control+O, Enter, then Control+X. Check that the file is named <code>config</code> without a <code>.txt</code> extension.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 600 <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/config"</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> mini-01 <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(hostname|user|identityfile|identitiesonly|forwardagent) '</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>ssh -G</code> prints the resolved configuration without connecting. The alias supplies the address and account. <code>IdentitiesOnly</code> restricts the identities SSH tries. <code>ForwardAgent no</code> keeps the MacBook agent private. Mode <code>700</code> lets only the owner enter and modify the directory. Mode <code>600</code> gives only the owner read and write access to the file.</p>
+</section>
+<section id="part-5" class="level3">
+<h3 class="anchored" data-anchor-id="part-5">Register the public key once</h3>
+<p>Skip this block if the key already works. On first connection compare the entire fingerprint against the one shown on the mini. Only type <code>yes</code> when they match. Enter the mini’s <code>cloudops</code> login password when prompted.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-o</span> StrictHostKeyChecking=ask <span class="at">-o</span> HostKeyAlgorithms=ssh-ed25519 <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> PubkeyAuthentication=no mini-01 <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'set -e</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="st">     umask 077</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="st">     mkdir -p "$HOME/.ssh"</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="st">     chmod 700 "$HOME/.ssh"</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="st">     touch "$HOME/.ssh/authorized_keys"</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="st">     chmod 600 "$HOME/.ssh/authorized_keys"</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="st">     printf "\n" &gt;&gt; "$HOME/.ssh/authorized_keys"</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="st">     cat &gt;&gt; "$HOME/.ssh/authorized_keys"'</span> <span class="op">&lt;</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519.pub"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>&lt;</code> feeds the public key from the MacBook to SSH. The mini executes the single-quoted commands. <code>&gt;&gt;</code> appends to the authorized key list. <code>umask 077</code> prevents new files from granting permissions to other users. <code>PubkeyAuthentication=no</code> applies to this initial registration. If password login is disabled, sign in to the mini desktop as <code>cloudops</code> and append that single public key line there.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-o</span> StrictHostKeyChecking=yes <span class="at">-o</span> PasswordAuthentication=no <span class="dt">\</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> KbdInteractiveAuthentication=no mini-01 <span class="st">'id -un &amp;&amp; uname -sm &amp;&amp; pwd'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Expect <code>cloudops</code>, <code>Darwin arm64</code> and <code>/Users/cloudops</code>. The prompt may now ask for the MacBook key passphrase. Strict checking requires a previously verified host key. If it changes, follow the <a href="../cloud/errors.html#ssh-errors">host key procedure</a>.</p>
+</section>
+</section>
+<section id="workspace" class="level2">
+<h2 class="anchored" data-anchor-id="workspace">3. Write the project files</h2>
+<p>Skip the directory creation if you <a href="../cloud/quick.html#download">extracted the ZIP</a>. To build by hand, make a new workspace on the MacBook. <code>mkdir -p</code> allows existing parent directories. The second <code>mkdir</code> stops if that project already exists. <code>&amp;&amp;</code> runs the next command only on success.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Choose <code>get-started.sh</code> in the <a href="../cloud/files.html#recipe">source browser</a>. Run <code>nano get-started.sh</code>, paste the entire file and save. The first line, <code>#!/bin/bash</code>, identifies the shell. Create subdirectories as needed. For example, run the following commands from the project root.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> server/CloudHost</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> server/CloudHost/CloudHost.swift</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Paste the contents of <code>CloudHost.swift</code>. Repeat with the paths in the browser. You can also use the file creation command for each file or extract the archive instead. Restore binary signatures, keyring and logo using the byte-preserving command or original download. Include the root <code>SHA256SUMS</code>.</p>
+<pre class="text"><code>~/Projects/mini-cloud/                         MacBook workspace
+├── get-started.sh   first-vm.py   portal.py
+├── README.md   SHA256SUMS
+├── examples/
+│   ├── 08-image/20261212/                     Signed list and verification key
+│   ├── 08-instance/                           Offline host fingerprint
+│   └── 09-cli/Sources/cloud/host.py           Disk and guest initialization
+└── server/
+    ├── install.py   remote.py                 Swift deployment
+    ├── install-jdk.py   install-api.py   api_remote.py
+    ├── CloudHost/                             Virtualization and control socket
+    ├── CloudAPI/                              Spring source, tests and Python tools
+    ├── console-ui/                            React code and dependency lockfile
+    ├── gateway/                               Nginx and tunnel configuration
+    └── ops.py   operations.py   backups.py    Operations and recovery</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">shasum</span> <span class="at">-a</span> 256 <span class="at">-c</span> SHA256SUMS <span class="kw">&amp;&amp;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> <span class="at">-n</span> get-started.sh <span class="kw">&amp;&amp;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> get-started.sh check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>-a 256</code> selects SHA-256. <code>-c</code> compares file contents to the manifest. <code>bash -n</code> checks syntax without running the shell script. <code>check</code> verifies the mini’s home, virtualization support, GUI session and tools. Look for <code>Preflight: OK</code>. Windows line endings, automatic indentation or smart quotes change the digest.</p>
+</section>
+<section id="image" class="level2">
+<h2 class="anchored" data-anchor-id="image">4. Prepare storage and the Ubuntu image</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> get-started.sh init</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>init</code> refuses existing CloudData, service directories or job files. It creates private directories and the marker <code>.guide-install</code>. Look for <code>New inventory: OK</code>. Never create the marker by hand to force an installation through.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> examples/08-image/fetch-image.sh qcow2 <span class="kw">&amp;&amp;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> examples/08-image/convert-raw.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="1">
+<li><code>qcow2</code> selects the <a href="https://cloud-images.ubuntu.com/releases/resolute/release/">Ubuntu ARM64 cloud image</a> format. GPG verifies the signature and signer against the supplied keyring. The image name and SHA-256 must match the pinned build. The mini downloads it after <code>Ubuntu checksum list verified</code>.</li>
+<li>The next script transfers a copy to a temporary directory on the MacBook. <code>qemu-img check -f qcow2</code> checks its structure. <code>convert -p -f qcow2 -O raw</code> shows progress while converting it to a raw disk. <a href="https://www.qemu.org/docs/master/tools/qemu-img.html">qemu-img compare</a> compares what the guest would read from the two formats.</li>
+<li><code>check-raw.py</code> checks the partition layout. The script verifies the RAW digest, compresses the transfer and checks it again on the mini. Look for <code>RAW ready</code>. The base image is 3,758,096,384 bytes with mode <code>400</code>. VM creation expands a separate copy.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> mini-01 <span class="st">'cd "$HOME/CloudData/images/ubuntu-26.04-arm64/20261212/base" &amp;&amp;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="st">    stat -f "%N %z bytes %Sp" ubuntu-26.04-server-cloudimg-arm64.raw'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If the pinned build disappears, stop. Renaming a newer download would leave the signature, digest, partition layout and boot behavior unverified. See <a href="../cloud/errors.html#build-errors">image errors</a>.</p>
+</section>
+<section id="host" class="level2">
+<h2 class="anchored" data-anchor-id="host">5. Build the UI and virtualization service</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> server/console-ui <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> ci <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> run build<span class="kw">)</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> server/CloudAPI/src/main/resources/ui</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The parentheses keep the directory change inside a subshell. <a href="https://docs.npmjs.com/cli/v11/commands/npm-ci/">npm ci</a> replaces <code>node_modules</code> with the dependencies specified in the lockfile. <code>npm run build</code> runs the Vite build from <code>package.json</code>. It compiles JSX for the browser and puts <code>dashboard.js</code>, <code>dashboard.css</code>, <code>framework.js</code> and other generated files in the API resources.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/install.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In the Python commands, <code>-I</code> isolates execution from user environment settings and import paths. <code>-B</code> suppresses <code>.pyc</code> files. <code>install.py</code> packages the selected files with an empty machine list. On the mini, <code>remote.py</code> builds the service with <code>swiftc</code> and signs it with the virtualization entitlement. A per-user LaunchAgent starts the binary. A successful socket capability check prints <code>CloudHost: ready</code>.</p>
+</section>
+<section id="api" class="level2">
+<h2 class="anchored" data-anchor-id="api">6. Install the API and create an operator</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/install-jdk.py <span class="kw">&amp;&amp;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/install-api.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The JDK compiles and runs Java. The installer prepares ARM64 Temurin 25 under the mini’s user account. Look for <code>JDK: ready</code>. The API installer verifies the SHA-512 of the pinned Maven archive. Maven reads <code>pom.xml</code> to obtain libraries and build tools, runs tests and packages the app. <code>-B</code> runs in batch mode. <code>-C</code> fails on checksum errors. <code>-ntp</code> suppresses transfer progress. The installer proceeds after <code>verify</code> succeeds.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/console-user.py add operator admin <span class="kw">&amp;&amp;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> get-started.sh status</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>add</code> creates an account, <code>operator</code> is the login and <code>admin</code> is its role. The names <code>admin</code> and <code>reader</code> are reserved. Enter a password of 15 to 128 characters twice. Check for <code>Console account: operator / ADMIN</code>, <code>CloudAPI: ready</code> and an empty VM list. The status step uses <code>install-api.py --status</code> and makes no deployment.</p>
+<section id="part-10" class="level3">
+<h3 class="anchored" data-anchor-id="part-10">Files on the Mac mini</h3>
+<pre class="text"><code>/Users/cloudops/
+├── Library/
+│   ├── LaunchAgents/local.cloudvm.host.plist
+│   ├── LaunchAgents/local.cloudvm.api.plist
+│   ├── Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home/
+│   └── Application Support/
+│       ├── CloudHost/&lt;release&gt;/               Binary, baseline and configuration
+│       └── CloudAPI/                          Releases, accounts and history
+│           ├── console-users/
+│           └── operations/
+└── CloudData/
+    ├── .guide-install                         Lab installation marker
+    ├── images/ubuntu-26.04-arm64/20261212/base/
+    ├── run/host.sock                          Local control socket
+    ├── logs/                                  Host and API logs
+    └── instances/vm-10/                       Created in the next steps
+        ├── MachineIdentifier   efi.nvram
+        ├── instance.json   mac-address.txt
+        ├── disk.raw
+        └── seed/   seed.iso</code></pre>
+<p>The account directory contains sensitive verification and authentication data. Keep it out of Git and use the account tools to manage it. <code>seed.iso</code> supplies the user and public key at initial boot. <code>disk.raw</code> holds the guest’s data.</p>
+<p>See <a href="../cloud/paths.html#services">installed services</a> to check registered paths and job states, then <a href="../cloud/paths.html#data">disks and recovery files</a> to distinguish backups from retained copies.</p>
+</section>
+</section>
+<section id="tunnel" class="level2">
+<h2 class="anchored" data-anchor-id="tunnel">7. Understand the private SSH tunnel</h2>
+<p>Open <strong>MacBook tab B</strong>. Run the command below or <code>bash get-started.sh tunnel</code>. Choose one.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-N</span> <span class="at">-T</span> <span class="at">-S</span> none <span class="dt">\</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> StrictHostKeyChecking=yes <span class="at">-o</span> ForwardAgent=no <span class="dt">\</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ExitOnForwardFailure=yes <span class="at">-o</span> ConnectTimeout=8 <span class="dt">\</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ServerAliveInterval=30 <span class="at">-o</span> ServerAliveCountMax=3 <span class="dt">\</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-L</span> 127.0.0.1:18081:127.0.0.1:18080 mini-01</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ssh</code> and <code>mini-01</code></td>
+<td>Open an encrypted connection to the verified mini.</td>
+</tr>
+<tr class="even">
+<td><code>-N</code> and <code>-T</code></td>
+<td>Skip the remote command and interactive terminal. A blank tab after authentication is normal.</td>
+</tr>
+<tr class="odd">
+<td><code>-S none</code></td>
+<td>Avoid a shared SSH control socket so this tab controls the connection lifetime.</td>
+</tr>
+<tr class="even">
+<td><code>-o</code></td>
+<td>Supply an SSH option. Repeat for each setting.</td>
+</tr>
+<tr class="odd">
+<td><code>StrictHostKeyChecking=yes</code></td>
+<td>Require a match with the previously verified key.</td>
+</tr>
+<tr class="even">
+<td><code>ForwardAgent=no</code></td>
+<td>Keep the SSH agent on the MacBook.</td>
+</tr>
+<tr class="odd">
+<td><code>ExitOnForwardFailure=yes</code></td>
+<td>Exit if forwarding cannot be established. Check the destination API separately.</td>
+</tr>
+<tr class="even">
+<td><code>ConnectTimeout=8</code></td>
+<td>Allow eight seconds for the initial connection and handshake.</td>
+</tr>
+<tr class="odd">
+<td><code>ServerAliveInterval=30</code></td>
+<td>Send a check through the encrypted channel after 30 seconds without data.</td>
+</tr>
+<tr class="even">
+<td><code>ServerAliveCountMax=3</code></td>
+<td>Close the session after three unanswered checks. Reconnect manually.</td>
+</tr>
+<tr class="odd">
+<td><code>-L 127.0.0.1:18081:127.0.0.1:18080</code></td>
+<td>The first address listens only on the <strong>MacBook</strong>. The second points to the <strong>mini’s</strong> own loopback address.</td>
+</tr>
+</tbody>
+</table>
+<p>The browser connects to MacBook port <code>18081</code>. SSH forwards the request to port <code>18080</code> on the mini. Compare the <a href="https://man.openbsd.org/ssh.1">ssh command options</a> with <a href="https://man.openbsd.org/ssh_config.5">SSH configuration settings</a>. Closing tab B or pressing Control+C stops the private tunnel. The services and VMs keep running.</p>
+<p>Enter this local address in the MacBook browser. Use HTTP here only with the local tunnel.</p>
+<pre class="text"><code>http://127.0.0.1:18081/console/login</code></pre>
+<p>Sign in as <code>operator</code>. Open account security, enter the current password and set up the authenticator. Scan the QR code, store all eight recovery codes separately, then confirm with a fresh six-digit code and sign out. Sign in again with a new code to check that the dashboard opens.</p>
+</section>
+<section id="first-boot" class="level2">
+<h2 class="anchored" data-anchor-id="first-boot">8. Create and boot the first VM</h2>
+<p>In tab A, follow <a href="../cloud/quick.html#vm">key generation and creation</a>. To use the GUI, leave out the last Python command and use <strong>Create Instance</strong> in the admin console with the regular VM option. Follow only one path.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>What to enter or check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Name and size</td>
+<td><code>vm-10</code>, custom, 1 vCPU, 2 GiB, 20 GB</td>
+</tr>
+<tr class="even">
+<td>SSH</td>
+<td>Use <code>pbcopy &lt; "$HOME/.ssh/vm-10_ed25519.pub"</code> and paste just that public key.</td>
+</tr>
+<tr class="odd">
+<td>Review</td>
+<td>Compare the fingerprint with <code>ssh-keygen -lf "$HOME/.ssh/vm-10_ed25519.pub"</code>.</td>
+</tr>
+<tr class="even">
+<td>After creation</td>
+<td>Record the stopped state, machine ID and disk size. Start the VM and check <code>Running</code> and <code>SSH Ready</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>first-vm.py</code> checks for an empty inventory with <code>GET /api/v1/status</code> and creates a VM with <code>POST /api/v1/instances</code>. <code>Idempotency-Key</code> holds a UUID identifying a request. The script checks the name, key fingerprint, machine ID, power state and size before using a second UUID to start it. If the connection drops, look up the original UUID in activity before trying again.</p>
+<section id="part-13" class="level3">
+<h3 class="anchored" data-anchor-id="part-13">Sign in to Ubuntu for the first time</h3>
+<p><a href="../cloud/quick.html#connect">Stop the VM, extract the fingerprint and start it again</a>. The <code>vm-10_ed25519.pub</code> fingerprint identifies the user key on your MacBook. The stopped disk supplies the Ubuntu server fingerprint. Compare each with its corresponding value.</p>
+<p>In the personal VM command, <code>-J mini-01</code> selects the jump host, <code>-p 22</code> sets the SSH port and <code>-i</code> selects your private key. <code>HostKeyAlias</code> gives SSH a stable name to look up even after an IP change. <code>vmops@address</code> selects the Ubuntu account and destination. Check the server fingerprint before approving the first connection. Use strict checking on later connections. Continue with <a href="../cloud/verify.html#guest">guest verification</a>.</p>
+<div class="guide-footer">
+<p><a href="../project/mini-cloud.html">Project home</a>　 <a href="../cloud/verify.html">Test checklist</a>　 <a href="../cloud/errors.html">Troubleshooting</a></p>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sungwoo-b\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

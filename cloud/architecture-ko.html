@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="부팅과 로그인은 서로 다른 경로를 쓴다. 각 프로그램이 어디에서 무엇을 맡는지 알아본다.">
+
+<title>01. 한 대의 맥이 서버를 만드는 과정 – Sungwoo</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="book.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Sungwoo</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../project.html"> 
+<span class="menu-text">Project</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../statistics.html"> 
+<span class="menu-text">Statistics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../note.html"> 
+<span class="menu-text">Note</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">이 문서에서</h2>
+   
+  <ul>
+  <li><a href="#computers" id="toc-computers" class="nav-link active" data-scroll-target="#computers">두 맥과 한 개의 게스트</a></li>
+  <li><a href="#flow" id="toc-flow" class="nav-link" data-scroll-target="#flow">인스턴스 생성을 누르면</a></li>
+  <li><a href="#paths" id="toc-paths" class="nav-link" data-scroll-target="#paths">세 가지 접속 경로</a>
+  <ul class="collapse">
+  <li><a href="#part-4" id="toc-part-4" class="nav-link" data-scroll-target="#part-4">일반 VM과 전용 VM</a></li>
+  </ul></li>
+  <li><a href="#stack" id="toc-stack" class="nav-link" data-scroll-target="#stack">이 조합을 선택한 이유</a>
+  <ul class="collapse">
+  <li><a href="#part-6" id="toc-part-6" class="nav-link" data-scroll-target="#part-6">처음 만나는 용어</a></li>
+  <li><a href="#part-7" id="toc-part-7" class="nav-link" data-scroll-target="#part-7">원리 확인</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">01. 한 대의 맥이 서버를 만드는 과정</h1>
+</div>
+
+<div>
+  <div class="description">
+    부팅과 로그인은 서로 다른 경로를 쓴다. 각 프로그램이 어디에서 무엇을 맡는지 알아본다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="lang-switch" aria-label="언어 선택"><a class="lang-button" data-lang="en" lang="en" hreflang="en" href="architecture.html">English</a><a class="lang-button active" data-lang="ko" lang="ko" hreflang="ko" aria-current="page" href="architecture-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html" aria-current="page">구조</a><a href="build-ko.html">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="paths-ko.html">저장 위치</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html">구축 기록</a></nav>
+<section id="computers" class="level2">
+<h2 class="anchored" data-anchor-id="computers">두 맥과 한 개의 게스트</h2>
+<p>맥북을 닫아도 웹 서버가 계속 돌아가려면 어떤 코드가 맥 미니에 남아야 할까? 우선 <code>hostname</code>을 실행하는 위치부터 구분하자.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>위치</th>
+<th>하는 일</th>
+<th>창을 닫으면</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>맥북 (작업용 컴퓨터)</td>
+<td>소스 편집, 콘솔 화면 빌드, 원격 설치, 브라우저 접속</td>
+<td>그 창의 SSH 세션이나 로컬 터널이 닫힌다. 설치된 서비스는 계속 동작한다.</td>
+</tr>
+<tr class="even">
+<td>맥 미니 (호스트)</td>
+<td>가상 CPU, 메모리, 디스크 제공, VM 전원과 API 관리</td>
+<td>화면을 잠가도 로그인 세션은 유지된다. 로그아웃이나 재부팅 때 사용자 LaunchAgent는 중단될 수 있다.</td>
+</tr>
+<tr class="odd">
+<td>Ubuntu (게스트)</td>
+<td>사용자가 로그인해 프로그램과 파일을 관리하는 가상 컴퓨터</td>
+<td><code>exit</code>는 셸을 닫는다. VM을 끄는 작업은 콘솔의 <strong>중지</strong>다.</td>
+</tr>
+</tbody>
+</table>
+<div class="route">
+<p><strong>이름부터 구별하기</strong>　<code>mini-01</code>은 SSH 접속 별칭이자 앱의 호스트 식별자다. <code>cloudops</code>는 맥 미니의 계정, <code>operator</code>는 관리 사이트 로그인, <code>user-blue</code>는 사용자 사이트 로그인, <code>vmops</code>는 Ubuntu 안의 계정이다. 비밀번호나 개인키를 이들 사이에서 공유하지 않는다.</p>
+</div>
+</section>
+<section id="flow" class="level2">
+<h2 class="anchored" data-anchor-id="flow">인스턴스 생성을 누르면</h2>
+<ol class="flow-line" aria-label="가상 서버 생성과 시작 순서">
+<li><strong>01　맥북</strong><span>이름, 사양, 공개키를 검토하고 생성을 요청한다.<small>React → HTTPS 또는 로컬 터널</small></span></li>
+<li><strong>02　CloudAPI</strong><span>계정, 권한과 한도를 확인하고 요청 ID를 기록한다.<small>Java → 생성 작업</small></span></li>
+<li><strong>03　디스크</strong><span>Ubuntu 원본을 복제하고 첫 부팅 자료를 준비한다.<small>Python → 등록 완료 (Stopped)</small></span></li>
+<li><strong>04　CloudHost</strong><span>별도의 시작 요청을 받으면 CPU와 메모리를 확보한다.<small>Swift → Virtualization.framework</small></span></li>
+<li><strong>05　Ubuntu</strong><span>첫 부팅 설정을 마친 뒤 실제 SSH 로그인을 확인한다.<small>Running → SSH Ready → vmops</small></span></li>
+</ol>
+<ol type="1">
+<li><code>CreateInstance.jsx</code>가 이름, 사양, 공개키를 수집한다. 브라우저의 버튼 상태는 편의 기능이다. 서버에서도 사양과 소유권을 다시 검사한다.</li>
+<li>Java의 <code>CreationController</code>가 요청 ID와 입력값을 확인한다. <code>OperationJournal</code>이 접수와 결과를 기록한다. 응답이 늦더라도 요청 ID로 먼저 조회하면 중복 생성을 피할 수 있다.</li>
+<li><code>provision.py</code>가 자원 한도를 확인한다. <code>host.py</code>는 원본 이미지의 SHA-256을 다시 계산하고 독립된 디스크와 부팅 설정을 만든다. <code>MachineIdentifier</code>에서 구한 값이 VM의 ID다. 같은 이름을 다시 쓴 VM도 예전 VM과 구별할 수 있다.</li>
+<li><strong>Start</strong>를 눌렀을 때 <code>power.py</code>가 로컬 소켓으로 CloudHost에 요청한다. Swift가 호스트의 현재 배정량과 메모리 상태를 확인한다. 잔여 자원이 부족하면 생성된 VM도 시작이 거절될 수 있다.</li>
+<li><code>Running</code>은 가상 컴퓨터가 켜졌다는 뜻이다. Ubuntu가 초기화되고 로그인까지 가능해지는 데에는 시간이 더 걸릴 수 있다. <a href="../cloud/verify-ko.html#guest">부팅 결과 확인</a>에서 판단한다.</li>
+</ol>
+</section>
+<section id="paths" class="level2">
+<h2 class="anchored" data-anchor-id="paths">세 가지 접속 경로</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>목적</th>
+<th>거쳐 가는 곳</th>
+<th>인증과 공개 범위</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>처음 설치하거나 외부 사이트 장애 복구</td>
+<td>맥북 <code>127.0.0.1:18081</code> → SSH → 맥 미니 <code>127.0.0.1:18080</code></td>
+<td>맥 미니용 SSH 키와 콘솔 계정. 맥북의 로컬 주소에서만 수신</td>
+</tr>
+<tr class="even">
+<td>사용자용 웹</td>
+<td><code>console.&lt;내 도메인&gt;</code> → Cloudflare Tunnel → Nginx <code>18090</code> → CloudAPI <code>18080</code></td>
+<td>사용자 로그인과 인증 앱. 사용자 소유 자원만</td>
+</tr>
+<tr class="odd">
+<td>관리자용 웹</td>
+<td><code>admin.&lt;내 도메인&gt;</code> → Cloudflare Tunnel → Nginx <code>18091</code> → CloudAPI <code>18080</code></td>
+<td>설정된 관리자 계정과 인증 앱. 관리자 기능만</td>
+</tr>
+</tbody>
+</table>
+<p><code>127.0.0.1</code>은 명령을 실행하는 컴퓨터 자기 자신이다. 맥북과 맥 미니에서 같은 숫자를 써도 다른 컴퓨터를 가리킨다. 두 외부 경로는 HTTPS를 쓰며, 같은 호스트 안의 연결만 루프백 HTTP로 전달한다. 공유기에서 18080, 18090, 18091 포트를 열지 않는다.</p>
+<section id="part-4" class="level3">
+<h3 class="anchored" data-anchor-id="part-4">일반 VM과 전용 VM</h3>
+<ul>
+<li><strong>운영자 개인 VM</strong>은 가상 네트워크 카드와 NAT를 사용한다. 맥 미니가 할당한 내부 IP가 보인다. 맥북은 맥 미니를 경유해 접속한다. 이 VM에 임의의 외부 사용자를 배정하면 사내망 접근 위험이 있다.</li>
+<li><strong>사용자 전용 VM</strong>은 가상 네트워크 카드를 붙이지 않는다. 호스트와 게스트 사이의 가상 소켓(VSOCK)을 통해 SSH를 전달한다. 일반적인 IP와 인터넷 연결이 필요한 워크로드는 먼저 별도 네트워크 설계가 필요하다. <code>SSH Ready</code>여도 IP 칸이 비어 있을 수 있다.</li>
+<li><strong>사용자 외부 SSH</strong>는 사용자 세션에서 3분짜리 접속권을 받고, 해당 VM의 SSH 키로 한 번 더 증명한다. 콘솔에서 로그아웃하면 연결 회수를 확인한다. <a href="../cloud/history-ko.html#external">운영 기록</a>에 실제 결과가 있다.</li>
+</ul>
+</section>
+</section>
+<section id="stack" class="level2">
+<h2 class="anchored" data-anchor-id="stack">이 조합을 선택한 이유</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>결정</th>
+<th>사용한 기술과 이유</th>
+<th>고려한 대안과 바뀌는 부분</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>가상화</td>
+<td>Swift + Apple Virtualization. Apple Silicon에서 ARM64 게스트와 가상 장치를 직접 제어한다. macOS 로그인 환경에 의존한다.</td>
+<td>Linux와 KVM과 QEMU를 쓰면 호스트와 장치 제어 코드를 다시 작성해야 한다. 실습의 <code>qemu-img</code>는 이미지 변환 도구다.</td>
+</tr>
+<tr class="even">
+<td>웹 API</td>
+<td>Java + Spring Boot. HTTP, 로그인 및 권한 검사를 한곳에서 테스트한다. JDK와 빌드 시간이 필요하다.</td>
+<td>Python API도 가능하다. 인증, 세션과 요청 기록 경계를 같은 수준으로 다시 시험해야 한다.</td>
+</tr>
+<tr class="odd">
+<td>장비 작업</td>
+<td>Python 표준 라이브러리로 파일 권한, 소켓, 설치와 백업을 다룬다. 명령 단위로 재현하기 쉽다.</td>
+<td>Swift만 쓰면 프로세스 간 이동을 줄이지만 운영 명령 변경에도 다시 빌드해야 한다.</td>
+</tr>
+<tr class="even">
+<td>브라우저</td>
+<td>React가 사용자 동작과 상태를 화면에 반영한다. Vite로 빌드한 정적 파일을 Java에 포함한다.</td>
+<td>HTML을 서버에서만 그리면 초기 전송량을 줄일 수 있다. 검색, 대화창, 갱신 로직을 다시 구성해야 한다.</td>
+</tr>
+<tr class="odd">
+<td>운영자 원격 연결</td>
+<td>사내 SSH와 선택적인 Tailscale. 비상 경로를 웹과 분리한다.</td>
+<td>직접 WireGuard를 운영하려면 라우팅, 외부 접근점, 키의 발급과 폐기를 관리해야 한다.</td>
+</tr>
+<tr class="even">
+<td>외부 웹</td>
+<td>Nginx로 경로를 구분하고 Cloudflare Tunnel로 전달한다. 외부 연결과 DNS가 필요하다.</td>
+<td>VPS 중계는 주소와 경로를 직접 관리할 수 있고, VPS 패치, 비용, 연결 관리도 운영자가 맡는다.</td>
+</tr>
+<tr class="odd">
+<td>인증</td>
+<td>콘솔 비밀번호와 인증 앱. 두 콘솔의 세션을 분리한다. 로그인 화면은 외부에서 보인다.</td>
+<td>초기 시험의 Cloudflare Access는 로그인 앞에서 이메일로 한 번 더 제한했다. 접근 정책과 별도 세션 관리가 필요했다.</td>
+</tr>
+<tr class="even">
+<td>저장</td>
+<td>로컬 RAW 파일과 추가 볼륨으로 시작한다. 파일 단위 백업이 가능하다.</td>
+<td>별도 장치로 복사해야 내부 디스크 자체의 고장에도 대비할 수 있다.</td>
+</tr>
+</tbody>
+</table>
+<section id="part-6" class="level3">
+<h3 class="anchored" data-anchor-id="part-6">처음 만나는 용어</h3>
+<p><strong>의존성</strong>은 프로젝트가 불러 쓰는 다른 코드다. <strong>Maven</strong>은 <code>pom.xml</code>에 적은 Java 의존성을 내려받고 테스트를 거쳐 JAR 실행 파일을 만든다. <strong>체크섬</strong>은 파일의 내용에서 계산한 값이다. 공개된 값과 다르면 먼저 다운로드나 버전을 점검한다. <strong>서명</strong>은 검증한 공개키로 해당 목록을 누가 서명했는지 확인하는 수단이다.</p>
+<p><strong>마운트</strong>는 디스크 안의 파일 시스템을 <code>/mnt/data</code> 같은 경로에 연결하는 작업이다. <strong>할당량</strong>은 계정이 확보할 수 있는 자원의 상한이다. VM을 중지해도 사용자가 보유한 디스크와 사양은 할당량에 남는다.</p>
+</section>
+<section id="part-7" class="level3">
+<h3 class="anchored" data-anchor-id="part-7">원리 확인</h3>
+<p><a href="https://developer.apple.com/documentation/virtualization">Apple Virtualization</a>에서 가상 장치를, <a href="https://docs.cloud-init.io/en/latest/reference/datasources/nocloud.html">cloud-init NoCloud</a>에서 로컬 설정 디스크를 읽는 방식을 확인할 수 있다. 외부 요청의 흐름은 <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/">Cloudflare의 공개 애플리케이션 라우팅</a>을 참고한다.</p>
+<p>다음은 <a href="../cloud/quick-ko.html">빠른 구축</a> 또는 <a href="../cloud/build-ko.html">파일 작성부터 따라 하는 실습</a>이다.</p>
+<div class="guide-footer">
+<p><a href="../cloud/mini-cloud-ko.html">프로젝트 첫 화면</a>　 <a href="../cloud/verify-ko.html">검증표</a>　 <a href="../cloud/errors-ko.html">오류별 해결 방법</a></p>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sungwoo-b\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

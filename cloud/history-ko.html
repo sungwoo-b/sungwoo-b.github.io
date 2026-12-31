@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="2026년 12월의 구축과 시험 기록. 실패한 시도와 수정 후 결과, 남은 검증을 구분한다.">
+
+<title>두 대의 서버로 확인한 개인 클라우드 구축 일지 – Sungwoo</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="book.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Sungwoo</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../project.html"> 
+<span class="menu-text">Project</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../statistics.html"> 
+<span class="menu-text">Statistics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../note.html"> 
+<span class="menu-text">Note</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">이 문서에서</h2>
+   
+  <ul>
+  <li><a href="#part-1" id="toc-part-1" class="nav-link active" data-scroll-target="#part-1">1. 첫 VM에서 파일이 남는지 확인하다</a></li>
+  <li><a href="#part-2" id="toc-part-2" class="nav-link" data-scroll-target="#part-2">2. 사양 변경과 두 종류의 저장 공간</a></li>
+  <li><a href="#part-3" id="toc-part-3" class="nav-link" data-scroll-target="#part-3">3. 12월 25일, 2분 동안 로그인할 수 없었다</a>
+  <ul class="collapse">
+  <li><a href="#part-4" id="toc-part-4" class="nav-link" data-scroll-target="#part-4">배포가 멈춘 사례</a></li>
+  </ul></li>
+  <li><a href="#part-5" id="toc-part-5" class="nav-link" data-scroll-target="#part-5">4. 호스트 재시동과 복원</a></li>
+  <li><a href="#part-6" id="toc-part-6" class="nav-link" data-scroll-target="#part-6">5. 서로 다른 두 사용자가 만날 수 있는 경계</a></li>
+  <li><a href="#external" id="toc-external" class="nav-link" data-scroll-target="#external">6. 외부 HTTPS와 최종 접속 시험</a></li>
+  <li><a href="#part-8" id="toc-part-8" class="nav-link" data-scroll-target="#part-8">7. 12월 31일, 시험 데이터 정리</a></li>
+  <li><a href="#part-9" id="toc-part-9" class="nav-link" data-scroll-target="#part-9">아직 남은 확인</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">두 대의 서버로 확인한 개인 클라우드 구축 일지</h1>
+</div>
+
+<div>
+  <div class="description">
+    2026년 12월의 구축과 시험 기록. 실패한 시도와 수정 후 결과, 남은 검증을 구분한다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="lang-switch" aria-label="언어 선택"><a class="lang-button" data-lang="en" lang="en" hreflang="en" href="history.html">English</a><a class="lang-button active" data-lang="ko" lang="ko" hreflang="ko" aria-current="page" href="history-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="paths-ko.html">저장 위치</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html" aria-current="page">구축 기록</a></nav>
+<div class="route">
+<p><strong>마지막으로 확인한 상태</strong>　관리자 콘솔에 정상 로그인했고 등록된 VM과 사용자 계정은 각각 0개였다. 두 테스트 서버로 접속과 격리를 확인한 뒤 실습 데이터를 정리한 결과다. 새 장비에서 따라 할 때는 <a href="../cloud/verify-ko.html">운영 전 검증표</a>를 사용한다.</p>
+</div>
+<p>구축 계획의 체크 기록, 당시 터미널 출력, 운영자가 확인한 웹 화면을 시간순으로 대조했다. 시험 VM의 짧은 이름은 남기고 사용자 이름은 A와 B로 표기했다. 실제 도메인, IP, 장비 ID, 지문, 요청 ID, 계정 주소와 인증 자료는 생략했다. 여기의 수치는 해당 장비에서 관측한 값이다.</p>
+<section id="part-1" class="level2">
+<h2 class="anchored" data-anchor-id="part-1">1. 첫 VM에서 파일이 남는지 확인하다</h2>
+<p>처음에는 맥북에서 맥 미니로 SSH 연결을 열고, 그 안으로 웹 콘솔을 전달했다. 같은 네트워크에서 성공한 뒤 맥북을 휴대폰 핫스팟으로 옮겼다. 사설망을 통해 같은 호스트와 운영 계정에 접속했고 로컬 콘솔도 열렸다. 터미널을 닫았을 때 브라우저가 연결을 거부한 이유도 이때 확인했다. <a href="../cloud/build-ko.html#tunnel">전달 연결의 수명</a>은 SSH 프로세스와 같다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>무엇을 바꿨나</th>
+<th>비교 방법</th>
+<th>관찰한 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>vm-04</code> 생성</td>
+<td>1 vCPU, 2 GiB, 20 GB를 지정했다. 중지 상태에서 얻은 서버 지문과 첫 SSH 연결의 지문을 대조했다.</td>
+<td><code>vmops</code>, <code>vm-04</code>, CPU 1개, 메모리 약 1.9 GiB, 디스크 약 18.6 GiB</td>
+</tr>
+<tr class="even">
+<td>중지 후 시작</td>
+<td>날짜를 파일에 저장한 뒤 다시 접속했다.</td>
+<td>저장했던 시각과 호스트 이름이 그대로였다.</td>
+</tr>
+<tr class="odd">
+<td>재시작</td>
+<td>부팅 ID, 머신 ID와 파일을 전후로 비교했다.</td>
+<td>부팅 ID만 달라졌다. 활동 기록에는 요청 ID가 한 번만 나타났다. 최초 결과는 <code>Starting</code>이었다.</td>
+</tr>
+<tr class="even">
+<td>두 VM 동시 실행</td>
+<td>두 IP와 두 SSH 세션을 확인한 뒤 <code>vm-04</code>만 껐다.</td>
+<td><code>vm-02</code>의 셸 PID가 같았고 CPU와 메모리 배정량에서 중지한 VM 몫만 빠졌다.</td>
+</tr>
+</tbody>
+</table>
+<p>운영 도중 호스트의 표시 이름을 잠시 바꿨다가 원래 이름으로 돌렸다. SSH에서 쓰는 별칭은 유지했다. 자원 패널을 추가한 뒤에는 호스트 사용률과 VM에 예약한 양을 구분해 확인했다.</p>
+</section>
+<section id="part-2" class="level2">
+<h2 class="anchored" data-anchor-id="part-2">2. 사양 변경과 두 종류의 저장 공간</h2>
+<p><code>vm-04</code>를 중지하고 Small 사양으로 변경한 다음 부팅해 CPU와 메모리를 확인했다. 이후 부팅 디스크를 20 GB에서 40 GB로 늘렸다. 파일에 적힌 날짜는 같았다. 실제 <code>lsblk</code> 출력에서 주요 열을 옮겼다.</p>
+<pre class="text"><code>NAME      SIZE  FSTYPE   LABEL             MOUNTPOINT
+vda      37.3G
+├─vda1   36.3G  ext4     cloudimg-rootfs   /
+├─vda13   923M  ext4     BOOT              /boot
+└─vda15    99M  vfat     UEFI              /boot/efi
+vdb       900K  iso9660  CIDATA</code></pre>
+<p>40,000,000,000바이트를 1,073,741,824로 나누면 약 37.25 GiB다. <code>vda1</code>은 부팅용 파티션을 제외한 루트 영역이었다.</p>
+<p>별도 볼륨 시험에서는 새 장치 <code>vdc</code>의 크기가 10,000,000,000바이트이고 일련번호가 콘솔의 볼륨 ID와 일치했다. 기존 파일 시스템 표시와 마운트가 없는 것을 확인한 후 한 번만 ext4로 초기화했다. <code>/mnt/data01</code>에 시험 파일을 썼다. 분리 후 다시 연결하고 같은 UUID와 파일 내용을 확인했다. UUID로 자동 마운트를 설정하고 재부팅한 뒤에도 결과가 같았다. <strong>당시의 장치 이름을 다른 VM에 그대로 적용하면 안 된다.</strong></p>
+</section>
+<section id="part-3" class="level2">
+<h2 class="anchored" data-anchor-id="part-3">3. 12월 25일, 2분 동안 로그인할 수 없었다</h2>
+<p>전용 VM <code>vm-05</code>에는 가상 네트워크 카드를 달지 않았다. 전용 소켓으로 SSH가 응답했지만 일반 계정 로그인이 아직 열리지 않았다.</p>
+<pre class="text"><code>System is booting up. Unprivileged users are not permitted to log in yet.
+Startup finished in 119ms (kernel) + 1.302s (initrd) + 2min 1.584s (userspace) = 2min 3.007s
+2min 54ms systemd-networkd-wait-online.service</code></pre>
+<p><code>systemd-analyze blame</code>, <code>critical-chain</code>과 <code>systemctl --failed</code>를 대조했다. 네트워크가 없는 게스트가 네트워크 준비를 기다렸다. 전용 게스트의 부팅 규칙에서만 이 대기를 건너뛰고 첫 부팅과 재시작을 다시 확인했다. 아래는 이후 호스트 재시동까지 마치고 측정한 한 번의 결과다.</p>
+<pre class="text"><code>Startup finished in 138ms (kernel) + 1.300s (initrd) + 2.247s (userspace) = 3.687s
+Guest check: OK  vm-05  vmops  loopback only  SSH active  network wait skipped  0 failed units</code></pre>
+<p><code>lo</code>만 나타났다. UTC 시각은 맞았지만 당시 NTP 동기화 표시는 <code>no</code>였다. 시계가 맞는다는 관측으로 외부 시간 서버와의 동기화까지 입증할 수는 없다.</p>
+<section id="part-4" class="level3">
+<h3 class="anchored" data-anchor-id="part-4">배포가 멈춘 사례</h3>
+<p>전용 키 재사용 시험에서 <code>ConsoleTest.creationReceiptsAndOptInKeyReuseArePerOperator</code>가 존재하지 않는 JSON 항목에 <code>asBoolean()</code>을 호출했다. Maven 결과는 34개 중 오류 1개였다. 설치가 전환 전에 멈췄고 수정 후 다시 빌드해 성공을 확인했다. 다른 날 원격 Python에서 한글을 읽는 중 <code>Non-UTF-8 code</code>가 난 경우도 있었다. 전송 방식을 보완한 뒤 상태 수집과 복원 검사가 진행됐다. <a href="../cloud/errors-ko.html#build-errors">실패한 단계 찾기</a>에 두 경우를 분리했다.</p>
+</section>
+</section>
+<section id="part-5" class="level2">
+<h2 class="anchored" data-anchor-id="part-5">4. 호스트 재시동과 복원</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>시험</th>
+<th>처음 관찰한 내용</th>
+<th>수정하거나 재시험한 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>실행 중 맥 재시동</td>
+<td>08:39:42 UTC 가상화 오류, 08:39:56 새 부팅, 08:40:32 CloudHost 준비. 복구 설정은 <code>enabled</code>였지만 VM은 중지 상태였다.</td>
+<td>복구 의도를 처리하는 코드를 고친 뒤 두 경로를 따로 시험했다.</td>
+</tr>
+<tr class="even">
+<td>계획 재시동</td>
+<td>VM을 먼저 정상 종료하고 다음 부팅에 시작하도록 준비했다.</td>
+<td><code>Mac restart recovery: verified</code>, <code>Guest check: OK</code></td>
+</tr>
+<tr class="odd">
+<td>VM 실행 중 재시동</td>
+<td>종료 중 가상화 오류가 다시 기록됐다.</td>
+<td><code>Live restart recovery: verified</code>. 호스트 부팅 세션이 바뀌고 머신 ID가 같았다. 다른 VM은 중지 상태였다.</td>
+</tr>
+<tr class="even">
+<td>Ubuntu 저장소</td>
+<td>처음에는 접속 시간 초과, 다음에는 커널 로그를 읽지 못해 <code>incomplete</code>였다.</td>
+<td>호스트 연결을 재사용하고 현재 부팅의 커널 로그 읽기에만 권한을 사용했다. 아래 결과를 확인했다.</td>
+</tr>
+<tr class="odd">
+<td>5분 간격 감시</td>
+<td>첫 표본 이후 다음 표본이 생겼다. 재시동이 포함된 짧은 구간은 미완료였다.</td>
+<td>이후 <code>Overnight check: passed</code>를 확인했다. 최대 288개 기록을 보관했다.</td>
+</tr>
+</tbody>
+</table>
+<pre class="text"><code>Root mount: ext4  read-write
+Recorded ext4 errors: 0
+Current boot storage warnings: 0
+ext4 recovery messages: none found
+Boot review: no storage warnings found</code></pre>
+<p>자동 시작이 성공해도 종료 중 오류 기록은 남는다. 해당 부팅에서 검사한 경고는 0건이었다. 모든 파일의 무결성이나 정전 후 무인 부팅까지 검증한 범위는 아니다. 평소에는 계획 재시동 절차를 사용한다.</p>
+<p>로컬 백업에서 <code>vm-05</code>와 <code>vm-06</code>을 각각 임시 경로에 복사해 확인했다. 첫 시험에서 20 GB 디스크를 포함한 파일 8개를 확인하는 데 19.24초가 걸렸다. 임시 복사본을 지웠고 게스트 부팅이나 접속 허용은 없었다. 외장 SSD에서 실제 서비스를 되살리는 시험은 남아 있다.</p>
+</section>
+<section id="part-6" class="level2">
+<h2 class="anchored" data-anchor-id="part-6">5. 서로 다른 두 사용자가 만날 수 있는 경계</h2>
+<p>A에게 <code>vm-05</code>, B에게 <code>vm-06</code>을 배정했다. 같은 맥북에서 계정과 개인키를 분리해 시험했고, 웹 세션은 Windows PC에서도 확인했다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>확인한 경계</th>
+<th>실제 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>소유권 해제와 재배정</td>
+<td>해제 후 시작과 연결이 비활성화됐다. 원래 사용자로 재배정한 뒤 기존 키로 접속했다.</td>
+</tr>
+<tr class="even">
+<td>사용자 화면과 상세 정보</td>
+<td>두 사용자 모두 자기 VM 한 대만 보았다. 자체 로그인 전환 전 상세 조회에서 본인 VM은 JSON, 상대 VM은 두 방향 모두 <code>not_found</code>였다.</td>
+</tr>
+<tr class="odd">
+<td>SSH</td>
+<td>각 방향에서 상대 키를 실제로 제시한 뒤 <code>Permission denied (publickey)</code>를 확인했다. 각 VM의 정상 키는 동작했다.</td>
+</tr>
+<tr class="even">
+<td>할당량과 보호</td>
+<td>1대 중 1대 사용 시 생성 제한이 나타났다. 삭제 보호 상태에서 삭제 버튼이 비활성화됐다. 제거 취소 기록도 확인했다.</td>
+</tr>
+<tr class="odd">
+<td>계정과 권한</td>
+<td>빈 시험 계정의 관리자 요청은 403이었다. 계정을 비활성화하자 기존 세션이 로그인 화면으로 돌아갔고 다시 로그인할 수 없었다.</td>
+</tr>
+<tr class="even">
+<td>초대와 감사 기록</td>
+<td>같은 대상의 초대 생성과 회수에 각각 <code>Succeeded</code>가 남았다. 중복된 기존 ID로 시도한 초대는 <code>Conflict</code>였다.</td>
+</tr>
+<tr class="odd">
+<td>중계 권한 회수</td>
+<td>별도 중계 시험에서 <code>Relay revocation: verified</code>를 확인했다.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="external" class="level2">
+<h2 class="anchored" data-anchor-id="external">6. 외부 HTTPS와 최종 접속 시험</h2>
+<p>첫 구성에서는 Cloudflare Access 이메일 확인을 거쳐 웹 콘솔에 들어갔다. 팀 표시 이름과 실제 팀 도메인이 달라 설정을 바로잡았다. 관리자 로그인 직후 이전 인증 양식이 다시 제출되면 403이 발생하는 문제도 재현했다. 0.36.3에서 연속 제출과 이전 양식 처리를 수정한 뒤 재로그인과 감사 기록을 확인했다.</p>
+<p>이후 <strong>CloudAPI 0.40.0</strong>에서 두 사이트 모두 자체 비밀번호와 인증 앱으로 로그인하도록 전환했다. Cloudflare의 DNS, HTTPS와 Tunnel은 유지했다. 초기 Access 설정은 <a href="../cloud/operator-ko.html#https">새 구축 절차</a>에서 반복하지 않는다.</p>
+<ul>
+<li>익명 상태에서 양쪽 API는 401, 반대 콘솔 로그인 경로는 404, 접속권 없는 사용자 SSH 요청은 403이었다.</li>
+<li>같은 브라우저에서 관리자는 두 전용 VM을 모두 보고 각 사용자는 자기 VM만 보았다. 어느 쪽에서 로그아웃해도 다른 콘솔 세션은 유지됐다.</li>
+<li>맥북에서 외부 SSH 연결 후 <code>whoami</code>와 <code>hostname</code>은 <code>vmops</code>와 <code>vm-05</code>였다. 웹에서 로그아웃한 직후 SSH 연결이 닫히고 로컬 프롬프트로 돌아왔다. <code>Broken pipe</code> 문구 하나만으로는 회수 원인을 알 수 없어 발생 시점과 중계 시험도 함께 기록했다.</li>
+<li>관리자 경로를 중단한 시험에서는 외부 관리자가 502를 받았다. 사용자 경로와 비상 연결이 정상임을 확인한 뒤 관리자 경로를 복구했다.</li>
+<li>Windows에서 <code>/tenant/</code>에 Nginx 404가 표시된 적이 있다. 루트 주소로 접속해 사용자 로그인과 기기별 세션 분리는 확인했다. 해당 404의 원인은 확정하지 못했다.</li>
+</ul>
+</section>
+<section id="part-8" class="level2">
+<h2 class="anchored" data-anchor-id="part-8">7. 12월 31일, 시험 데이터 정리</h2>
+<p>목록을 먼저 읽고 각 머신 ID와 보관 디스크, 연결된 볼륨, 백업과 시험 계정을 대조했다. 중지된 5대와 보관해 둔 1대의 디스크가 대상이었다. 보호된 대상은 ID를 대조한 뒤 관리자 콘솔에서 보호를 해제했다. 빈 목록을 지원하는 호환 업데이트를 적용하고 정리했다. <strong>이 작업을 따라 할 필요는 없다.</strong></p>
+<pre class="text"><code>Pilot retirement: OK  0 VMs  0 archives  0 tenants  0 volumes  0 backups</code></pre>
+<p>관리자 로그인은 유지할 수 있었고 빈 인스턴스 목록과 사용자 계정 0개를 화면에서도 확인했다. 당시 호스트는 논리 CPU 12개, 메모리 16 GiB, 저장 공간 494.3 GB 중 여유 410.9 GB였다. VM 배정량은 0 vCPU와 0 GiB였다. 앞에서 검증한 시험 백업도 이때 정리됐다.</p>
+</section>
+<section id="part-9" class="level2">
+<h2 class="anchored" data-anchor-id="part-9">아직 남은 확인</h2>
+<ul>
+<li>실제 외장 SSD에 별도 사본을 만들고 분리한 장비에서 복구하기</li>
+<li>Windows 개인키로 전용 게스트까지 연결하고 사용자 로그아웃으로 회수하기</li>
+<li>삼성 인터넷의 강제 다크 모드에서 로고와 본체가 어두워지는 현상 재확인</li>
+<li>실제 지인 초대와 장기 운영, <a href="../cloud/verify-ko.html#scope">새 설치용 실습판의 빈 장비 전체 설치</a></li>
+</ul>
+<p>모의 시험과 당시 운영 장비의 결과를 구별해 두었다. 다음에 다시 구축할 때는 <a href="../cloud/verify-ko.html">새 검증표</a>에서 실제로 통과한 항목만 기록한다.</p>
+<div class="guide-footer">
+<p><a href="../cloud/mini-cloud-ko.html">프로젝트 첫 화면</a>　 <a href="../cloud/verify-ko.html">검증표</a>　 <a href="../cloud/errors-ko.html">오류별 해결 방법</a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sungwoo-b\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

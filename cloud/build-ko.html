@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="실행하는 컴퓨터와 파일을 저장할 위치, 명령의 옵션과 정상 결과를 단계마다 확인한다.">
+
+<title>02. 빈 맥 미니에서 첫 부팅까지 – Sungwoo</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="book.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Sungwoo</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../project.html"> 
+<span class="menu-text">Project</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../statistics.html"> 
+<span class="menu-text">Statistics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../note.html"> 
+<span class="menu-text">Note</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">이 문서에서</h2>
+   
+  <ul>
+  <li><a href="#tools" id="toc-tools" class="nav-link active" data-scroll-target="#tools">1. 두 맥 준비</a></li>
+  <li><a href="#ssh" id="toc-ssh" class="nav-link" data-scroll-target="#ssh">2. 맥 미니로 가는 SSH 연결</a>
+  <ul class="collapse">
+  <li><a href="#part-3" id="toc-part-3" class="nav-link" data-scroll-target="#part-3">두 종류의 지문</a></li>
+  <li><a href="#part-4" id="toc-part-4" class="nav-link" data-scroll-target="#part-4">첫 설정 파일 만들기</a></li>
+  <li><a href="#part-5" id="toc-part-5" class="nav-link" data-scroll-target="#part-5">공개키를 한 번 등록하기</a></li>
+  </ul></li>
+  <li><a href="#workspace" id="toc-workspace" class="nav-link" data-scroll-target="#workspace">3. 소스 파일을 직접 작성하기</a></li>
+  <li><a href="#image" id="toc-image" class="nav-link" data-scroll-target="#image">4. 원격 저장소와 Ubuntu 원본</a></li>
+  <li><a href="#host" id="toc-host" class="nav-link" data-scroll-target="#host">5. 화면 빌드와 가상화 서비스</a></li>
+  <li><a href="#api" id="toc-api" class="nav-link" data-scroll-target="#api">6. 웹 서버와 관리자 계정</a>
+  <ul class="collapse">
+  <li><a href="#part-10" id="toc-part-10" class="nav-link" data-scroll-target="#part-10">맥 미니에서 실제로 생기는 파일</a></li>
+  </ul></li>
+  <li><a href="#tunnel" id="toc-tunnel" class="nav-link" data-scroll-target="#tunnel">7. 사설 콘솔 터널의 명령을 해석하기</a></li>
+  <li><a href="#first-boot" id="toc-first-boot" class="nav-link" data-scroll-target="#first-boot">8. 첫 VM의 공개키, 생성, 부팅</a>
+  <ul class="collapse">
+  <li><a href="#part-13" id="toc-part-13" class="nav-link" data-scroll-target="#part-13">Ubuntu에 처음 들어가기</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">02. 빈 맥 미니에서 첫 부팅까지</h1>
+</div>
+
+<div>
+  <div class="description">
+    실행하는 컴퓨터와 파일을 저장할 위치, 명령의 옵션과 정상 결과를 단계마다 확인한다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="lang-switch" aria-label="언어 선택"><a class="lang-button" data-lang="en" lang="en" hreflang="en" href="build.html">English</a><a class="lang-button active" data-lang="ko" lang="ko" hreflang="ko" aria-current="page" href="build-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html" aria-current="page">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="paths-ko.html">저장 위치</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html">구축 기록</a></nav>
+<div class="route">
+<p><strong>이 글만 따라가는 경우</strong>　아래 블록을 순서대로 실행한다. <a href="../cloud/quick-ko.html">빠른 구축</a>의 <code>first</code>를 이미 실행했다면 성공한 단계를 건너뛴다. 운영 중인 맥에는 새 설치용 실습판을 실행하지 않는다. 이 실습은 비어 있는 호스트에서 시작한다.</p>
+</div>
+<section id="tools" class="level2">
+<h2 class="anchored" data-anchor-id="tools">1. 두 맥 준비</h2>
+<p>맥 미니는 VM이 실제로 돌아가는 컴퓨터이고 맥북은 작업대다. 특별한 표시가 없으면 <strong>맥북 터미널의 로컬 탭 A</strong>에 입력한다. 명령 앞의 프롬프트는 적지 않았다. <code>whoami</code>와 <code>hostname</code>으로 지금 어디에 있는지 확인할 수 있다.</p>
+<p><strong>각 맥에서</strong> 터미널을 열고 다음을 실행한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">whoami</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-sm</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sw_vers</span> <span class="at">-productVersion</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">xcode-select</span> <span class="at">-p</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">xcrun</span> swiftc <span class="at">--version</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">--version</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><code>uname -s</code>는 커널 이름, <code>-m</code>은 CPU 아키텍처다. 둘 다 <code>Darwin arm64</code>가 기준이다. Rosetta 터미널에서 <code>x86_64</code>가 나오면 기본 터미널로 바꾼다.</li>
+<li><code>xcode-select -p</code>는 개발 도구 경로를 출력한다. 없으면 해당 맥에서 <code>xcode-select --install</code>을 실행하고 설치 창을 마친다. <code>xcrun</code>은 선택된 개발 도구에서 컴파일러를 찾는다. Swift 6과 Virtualization 프레임워크를 지원하는 SDK가 필요하다. 오래된 도구로 컴파일이 실패하면 macOS와 Xcode를 먼저 점검한다.</li>
+<li><code>df -h</code>는 사람이 읽기 쉬운 단위로 여유 공간을 보여 준다. 맥북은 변환용 임시 파일, 맥 미니는 원본, 변환본, JDK, 빌드, VM, 백업 공간이 필요하다. 이 실습에서는 여유 있게 맥북 10 GB 이상, 맥 미니 50 GB 이상을 권장한다. VM 생성 직전에 디스크 조건을 다시 검사한다.</li>
+</ul>
+<p><strong>맥 미니 관리자 화면</strong>에서 시스템 설정 → 사용자 및 그룹 → 사용자 추가로 일반 사용자 <code>cloudops</code>를 만든다. 짧은 계정 이름과 홈 경로 <code>/Users/cloudops</code>가 중요하다. 이 계정으로 데스크톱에 로그인한다. 터미널에서 다음을 확인한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span> <span class="at">-un</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sysctl</span> <span class="at">-n</span> kern.hv_support</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">launchctl</span> print <span class="st">"gui/</span><span class="va">$(</span><span class="fu">id</span> <span class="at">-u</span><span class="va">)</span><span class="st">"</span> <span class="op">&gt;</span>/dev/null <span class="kw">&amp;&amp;</span> <span class="bu">echo</span> <span class="st">'GUI ready'</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>cloudops</code>, <code>/Users/cloudops</code>, <code>1</code>, <code>GUI ready</code> 순이다. <code>sysctl -n</code>은 설정 이름을 빼고 값만 출력한다. <code>$(id -u)</code> 자리에 현재 사용자의 숫자 ID가 들어간다. 서비스가 이 사용자의 로그인 세션에서 시작하기 때문에 SSH 로그인만으로 준비가 끝나지 않는다. 전원 연결 중 자동 잠자기 설정을 확인한다. 자리를 비울 때 화면을 잠그고 사용자 세션은 유지한다.</p>
+<p><strong>맥북</strong>에 <a href="https://docs.brew.sh/Installation">Homebrew</a>가 없다면 공식 설치 안내를 확인하고 마지막의 PATH 설정까지 마친다. 아래 명령은 GnuPG, QEMU와 Node.js를 맥북에 설치한다. 이미 있는 도구는 버전만 확인해도 된다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install gnupg qemu node</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gpg</span> <span class="at">--version</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">gpg</span> <span class="at">--dump-options</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-x</span> <span class="at">--</span> <span class="st">'--assert-signer'</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">qemu-img</span> <span class="at">--version</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> <span class="at">--version</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> <span class="at">--version</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>GnuPG에 <code>--assert-signer</code>가 있어야 하고 Node는 22.12 이상을 사용한다. <code>grep -x</code>는 한 줄 전체를 비교한다. <code>--</code>는 뒤의 하이픈으로 시작하는 값을 검색어로 취급한다. 맥 미니의 기본 실습에는 Homebrew가 필요 없다.</p>
+</section>
+<section id="ssh" class="level2">
+<h2 class="anchored" data-anchor-id="ssh">2. 맥 미니로 가는 SSH 연결</h2>
+<section id="part-3" class="level3">
+<h3 class="anchored" data-anchor-id="part-3">두 종류의 지문</h3>
+<p><a href="https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac">맥 미니의 원격 로그인</a>을 시스템 설정 → 일반 → 공유에서 켠다. 허용 사용자를 <code>cloudops</code>로 제한하고 표시되는 사설 주소를 기록한다. 공유기의 인터넷 포트를 열 필요가 없다. 맥 미니의 터미널에서 아래 값을 직접 읽어 둔다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-lf</span> /etc/ssh/ssh_host_ed25519_key.pub</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>이 지문은 <strong>상대 컴퓨터</strong>를 식별한다. <code>-l</code>은 지문 출력, <code>-f</code>는 읽을 파일이다. 다음은 맥북에서 <strong>접속하는 사람</strong>을 식별할 키를 만든다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 700 <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> ! <span class="at">-e</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> ! <span class="at">-e</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519.pub"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-t</span> ed25519 <span class="at">-a</span> 64 <span class="at">-f</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519"</span> <span class="at">-C</span> operator@mini-01</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>새 키에 암호를 설정한다. <code>-t</code>는 키 형식, <code>-a</code>는 개인키 파일을 암호로 보호할 때의 키 유도 반복 횟수, <code>-C</code>는 식별용 메모다. <code>.pub</code>만 전달한다. 기존 파일이 있다면 멈추고 그 키의 용도를 먼저 확인한다. 개인키는 GitHub, 서버 콘솔, 채팅 어디에도 올리지 않는다.</p>
+</section>
+<section id="part-4" class="level3">
+<h3 class="anchored" data-anchor-id="part-4">첫 설정 파일 만들기</h3>
+<p>맥북에서 <code>nano "$HOME/.ssh/config"</code>를 연다. 기존 내용은 유지하고 동일한 별칭이 없는지 확인한다. 전체 호스트 규칙 <code>Host *</code>가 있다면 그보다 앞에 다음 블록을 둔다. <strong>192.0.2.10은 예시</strong>다. 실제 맥 미니 사설 주소로 바꾼다.</p>
+<pre class="text"><code>Host mini-01
+    HostName 192.0.2.10
+    User cloudops
+    IdentityFile ~/.ssh/mini-01_ed25519
+    IdentitiesOnly yes
+    ForwardAgent no</code></pre>
+<p><code>Control+O</code> → Enter로 저장하고 <code>Control+X</code>로 닫는다. Finder에서 편집하면 <code>config.txt</code>가 되기 쉬우므로 파일 이름을 확인한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 600 <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/config"</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> mini-01 <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(hostname|user|identityfile|identitiesonly|forwardagent) '</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>ssh -G</code>는 접속하지 않고 해석된 설정을 출력한다. 별칭으로 주소와 계정을 한 번에 지정한다. <code>IdentitiesOnly</code>는 사용할 키를 지정된 것으로 제한하고 <code>ForwardAgent no</code>로 원격 컴퓨터에 로컬 에이전트 사용 권한을 넘기지 않는다. 디렉터리의 <code>700</code>은 소유자만 열고 수정하고 들어갈 수 있다는 뜻이다. 파일의 <code>600</code>은 소유자만 읽고 쓸 수 있다.</p>
+</section>
+<section id="part-5" class="level3">
+<h3 class="anchored" data-anchor-id="part-5">공개키를 한 번 등록하기</h3>
+<p>최초 연결에서 <strong>맥 미니 화면의 호스트 지문</strong>과 터미널에 나타난 지문이 정확히 같을 때만 <code>yes</code>를 입력한다. 이어서 맥 미니의 <code>cloudops</code> 로그인 암호를 사용한다. 이미 해당 키로 접속할 수 있다면 이 블록은 생략한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-o</span> StrictHostKeyChecking=ask <span class="at">-o</span> HostKeyAlgorithms=ssh-ed25519 <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> PubkeyAuthentication=no mini-01 <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'set -e</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="st">     umask 077</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="st">     mkdir -p "$HOME/.ssh"</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="st">     chmod 700 "$HOME/.ssh"</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="st">     touch "$HOME/.ssh/authorized_keys"</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="st">     chmod 600 "$HOME/.ssh/authorized_keys"</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="st">     printf "\n" &gt;&gt; "$HOME/.ssh/authorized_keys"</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="st">     cat &gt;&gt; "$HOME/.ssh/authorized_keys"'</span> <span class="op">&lt;</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/.ssh/mini-01_ed25519.pub"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>&lt;</code>가 맥북 공개키를 표준 입력으로 전달한다. 작은따옴표 안은 맥 미니가 실행한다. <code>&gt;&gt;</code>는 기존 파일 끝에 덧붙인다. <code>umask 077</code>은 새 파일을 다른 사용자에게 열어 주지 않는다. <code>PubkeyAuthentication=no</code>는 공개키를 등록하는 이 접속에서만 사용한다. 암호 로그인이 꺼진 장비는 맥 미니 화면에서 <code>cloudops</code>로 직접 공개키 한 줄을 추가한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-o</span> StrictHostKeyChecking=yes <span class="at">-o</span> PasswordAuthentication=no <span class="dt">\</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> KbdInteractiveAuthentication=no mini-01 <span class="st">'id -un &amp;&amp; uname -sm &amp;&amp; pwd'</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>cloudops</code>, <code>Darwin arm64</code>, <code>/Users/cloudops</code>를 확인한다. 여기서 묻는 암호는 맥북의 키 암호일 수 있다. <code>yes</code> 설정은 기존에 확인한 호스트만 허용한다. 지문이 달라지면 <a href="../cloud/errors-ko.html#ssh-errors">지문 변경 대응</a>을 따른다.</p>
+</section>
+</section>
+<section id="workspace" class="level2">
+<h2 class="anchored" data-anchor-id="workspace">3. 소스 파일을 직접 작성하기</h2>
+<p><a href="../cloud/quick-ko.html#download">ZIP을 풀었다면</a> 이 단락의 폴더 생성은 건너뛴다. 직접 만드는 경우 맥북에 새 폴더를 만든다. <code>mkdir -p</code>는 상위 폴더가 있어도 진행하고 두 번째 <code>mkdir</code>는 같은 이름이 이미 있으면 멈춘다. <code>&amp;&amp;</code>는 앞 명령이 성공해야 다음 명령을 실행한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><a href="../cloud/files-ko.html#recipe">파일별 원문</a>에서 <code>get-started.sh</code>를 선택한다. <code>nano get-started.sh</code>로 만들고 원문 전체를 붙여 넣고 저장한다. 원문의 첫 줄 <code>#!/bin/bash</code>는 이 파일이 Bash 스크립트임을 나타낸다. 같은 폴더에서 아래처럼 하위 파일을 만든다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> server/CloudHost</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> server/CloudHost/CloudHost.swift</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>이때 <code>CloudHost.swift</code> 원문을 넣는다. 파일 선택기에서 나머지 파일도 각자의 경로로 저장한다. <strong>직접 입력, 파일별 생성 명령 복사, ZIP 풀기 중 하나만</strong> 사용한다. 서명 자료와 공개키, 로고 등 이진 파일은 선택기에 나오는 바이트 복원 명령 또는 원본 저장을 쓴다. 검증용 <code>SHA256SUMS</code>도 빠뜨리지 않는다.</p>
+<pre class="text"><code>~/Projects/mini-cloud/                         맥북에서 편집
+├── get-started.sh   first-vm.py   portal.py
+├── README.md   SHA256SUMS
+├── examples/
+│   ├── 08-image/20261212/                     서명된 목록과 검증용 공개키
+│   ├── 08-instance/                           꺼진 게스트의 지문 읽기
+│   └── 09-cli/Sources/cloud/host.py           디스크와 게스트 초기 설정
+└── server/
+    ├── install.py   remote.py                 Swift 설치
+    ├── install-jdk.py   install-api.py   api_remote.py
+    ├── CloudHost/                             가상화와 제어 소켓
+    ├── CloudAPI/                              Spring 소스, 시험과 Python 도구
+    ├── console-ui/                            React 소스와 의존성 잠금 파일
+    ├── gateway/                               Nginx와 Tunnel 설정
+    └── ops.py   operations.py   backups.py    운영과 복구</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">shasum</span> <span class="at">-a</span> 256 <span class="at">-c</span> SHA256SUMS <span class="kw">&amp;&amp;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> <span class="at">-n</span> get-started.sh <span class="kw">&amp;&amp;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> get-started.sh check</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>-a 256</code>은 SHA-256, <code>-c</code>는 목록의 값과 파일을 비교한다. <code>bash -n</code>은 셸 문법만 읽는다. <code>check</code>에서 맥 미니의 홈, 가상화 지원, GUI 세션과 개발 도구를 검사한다. 마지막이 <code>Preflight: OK</code>일 때 진행한다. Windows의 CRLF, 자동 들여쓰기, 스마트 따옴표도 체크섬을 바꾼다.</p>
+</section>
+<section id="image" class="level2">
+<h2 class="anchored" data-anchor-id="image">4. 원격 저장소와 Ubuntu 원본</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> get-started.sh init</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>init</code>은 기존 CloudData, 서비스 폴더, 등록 파일이 보이면 멈춘다. 첫 설치만 허용하는 표식 <code>.guide-install</code>과 비공개 폴더를 만든다. <code>New inventory: OK</code>를 확인한다. 운영 장비를 새 설치로 오인하지 않도록 이 표식을 수동으로 만들지 않는다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> examples/08-image/fetch-image.sh qcow2 <span class="kw">&amp;&amp;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> examples/08-image/convert-raw.sh</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="1">
+<li>첫 파일에서 <code>qcow2</code> 인자를 읽어 <a href="https://cloud-images.ubuntu.com/releases/resolute/release/">Ubuntu ARM64 클라우드 이미지</a>의 파일 형식을 정한다. GPG가 포함된 공개키로 서명자와 목록의 서명을 검사한다. 파일명과 SHA-256이 고정된 빌드와 일치해야 한다. <code>Ubuntu checksum list verified</code> 뒤 맥 미니가 다운로드한다.</li>
+<li>두 번째 파일에서 이미지 사본을 맥북의 임시 폴더로 전송한다. <code>qemu-img check -f qcow2</code>가 입력 구조를 검사한다. <code>convert -p -f qcow2 -O raw</code>는 진행률을 표시하며 원시 디스크로 바꾼다. <a href="https://www.qemu.org/docs/master/tools/qemu-img.html">qemu-img compare</a>는 서로 다른 형식으로 저장된 두 디스크를 게스트가 읽는 내용 기준으로 비교한다.</li>
+<li><code>check-raw.py</code>가 파티션 구조를 검사한다. RAW 해시까지 일치하면 압축 전송하고 맥 미니에서 다시 검사한다. 마지막은 <code>RAW ready</code>다. 원본은 3,758,096,384바이트, 권한 <code>400</code>이다. 가상 서버를 만들 때 각 서버의 복사본을 늘린다.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> mini-01 <span class="st">'cd "$HOME/CloudData/images/ubuntu-26.04-arm64/20261212/base" &amp;&amp;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="st">    stat -f "%N %z bytes %Sp" ubuntu-26.04-server-cloudimg-arm64.raw'</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>고정한 빌드가 더 이상 제공되지 않으면 중단한다. 최신 파일로 이름만 맞추면 서명과 해시, 파티션 구조, 첫 부팅 결과를 신뢰할 수 없다. <a href="../cloud/errors-ko.html#build-errors">오류별 대응</a>을 확인한다.</p>
+</section>
+<section id="host" class="level2">
+<h2 class="anchored" data-anchor-id="host">5. 화면 빌드와 가상화 서비스</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> server/console-ui <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> ci <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> run build<span class="kw">)</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> server/CloudAPI/src/main/resources/ui</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>괄호 안에서만 폴더를 이동한다. <a href="https://docs.npmjs.com/cli/v11/commands/npm-ci/">npm ci</a>는 잠금 파일에 고정된 의존성을 설치하며 기존 <code>node_modules</code>를 교체한다. <code>npm run build</code>는 <code>package.json</code>에 등록한 Vite 빌드를 실행한다. JSX는 브라우저용 JS로 묶이고 <code>dashboard.js</code>, <code>dashboard.css</code>, <code>framework.js</code> 등이 API 리소스 폴더에 생성된다. 빌드 결과는 매번 다시 만들 수 있다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/install.py</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>이후 명령에 공통으로 나오는 <code>-I</code>는 사용자 환경과 import 경로의 영향을 줄이고 <code>-B</code>는 <code>.pyc</code> 파일을 만들지 않는다. <code>install.py</code>가 전송할 파일 목록과 빈 머신 기준표를 만들고 <code>remote.py</code>가 맥 미니에서 <code>swiftc</code>로 빌드하고 가상화 권한을 넣어 서명한다. 사용자 서비스인 LaunchAgent가 실행 파일을 시작한다. 소켓에서 기능 조회가 성공하면 <code>CloudHost: ready</code>가 나온다.</p>
+</section>
+<section id="api" class="level2">
+<h2 class="anchored" data-anchor-id="api">6. 웹 서버와 관리자 계정</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/install-jdk.py <span class="kw">&amp;&amp;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/install-api.py</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>JDK는 Java 코드를 컴파일하고 실행한다. 맥 미니의 사용자 전용 경로에 ARM64용 Temurin 25를 준비하고 <code>JDK: ready</code>를 출력한다. API 설치기는 미리 정한 Maven 압축 파일의 SHA-512를 확인한다. Maven은 <code>pom.xml</code>에 나열한 라이브러리와 도구를 준비하고 시험과 패키징을 수행한다. <code>-B</code>는 대화형 입력을 끄고 <code>-C</code>는 체크섬 오류를 실패로 처리하며 <code>-ntp</code>는 다운로드 진행 막대를 생략한다. <code>verify</code>까지 통과해야 서비스 전환이 진행된다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/console-user.py add operator admin <span class="kw">&amp;&amp;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> get-started.sh status</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>add</code>는 신규 등록, <code>operator</code>는 로그인 ID, <code>admin</code>은 역할이다. <code>admin</code>과 <code>reader</code>는 ID로 쓸 수 없다. 15~128자의 비밀번호를 터미널의 프롬프트에 두 번 입력한다. <code>Console account: operator / ADMIN</code>, <code>CloudAPI: ready</code>와 빈 VM 목록을 확인한다. <code>status</code>가 부르는 <code>install-api.py --status</code>는 배포를 수행하지 않는다.</p>
+<section id="part-10" class="level3">
+<h3 class="anchored" data-anchor-id="part-10">맥 미니에서 실제로 생기는 파일</h3>
+<pre class="text"><code>/Users/cloudops/
+├── Library/
+│   ├── LaunchAgents/local.cloudvm.host.plist
+│   ├── LaunchAgents/local.cloudvm.api.plist
+│   ├── Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home/
+│   └── Application Support/
+│       ├── CloudHost/&lt;릴리스&gt;/                 실행 파일, 기준표, 설정
+│       └── CloudAPI/                          릴리스, 계정, 작업 이력
+│           ├── console-users/
+│           └── operations/
+└── CloudData/
+    ├── .guide-install                         실습판 표시
+    ├── images/ubuntu-26.04-arm64/20261212/base/
+    ├── run/host.sock                          로컬 제어 소켓
+    ├── logs/                                  호스트와 API 로그
+    └── instances/vm-10/                       다음 단계에서 생성
+        ├── MachineIdentifier   efi.nvram
+        ├── instance.json   mac-address.txt
+        ├── disk.raw
+        └── seed/   seed.iso</code></pre>
+<p>계정 폴더에는 비밀번호 검증과 인증에 필요한 민감한 자료가 있다. 이를 직접 편집하거나 Git에 올리지 않는다. <code>seed.iso</code>는 첫 부팅 때 사용자와 공개키를 전달한다. <code>disk.raw</code>는 사용자 파일이 들어 있는 실제 가상 디스크다.</p>
+<p><a href="../cloud/paths-ko.html#services">저장 위치와 자동 실행</a>에서 각 서비스의 등록 경로와 현재 상태를 확인하고, <a href="../cloud/paths-ko.html#data">디스크와 복구 파일</a>에서 백업과 보관 사본을 구분한다.</p>
+</section>
+</section>
+<section id="tunnel" class="level2">
+<h2 class="anchored" data-anchor-id="tunnel">7. 사설 콘솔 터널의 명령을 해석하기</h2>
+<p><strong>맥북 로컬 탭 B</strong>에서 아래 명령을 실행한다. <code>bash get-started.sh tunnel</code>과 같은 동작이다. 두 명령 중 하나만 실행한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-N</span> <span class="at">-T</span> <span class="at">-S</span> none <span class="dt">\</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> StrictHostKeyChecking=yes <span class="at">-o</span> ForwardAgent=no <span class="dt">\</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ExitOnForwardFailure=yes <span class="at">-o</span> ConnectTimeout=8 <span class="dt">\</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ServerAliveInterval=30 <span class="at">-o</span> ServerAliveCountMax=3 <span class="dt">\</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-L</span> 127.0.0.1:18081:127.0.0.1:18080 mini-01</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>부분</th>
+<th>왜 사용했나</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ssh</code>, <code>mini-01</code></td>
+<td>인증한 맥 미니로 암호화된 연결을 만든다.</td>
+</tr>
+<tr class="even">
+<td><code>-N</code>, <code>-T</code></td>
+<td>원격 명령과 대화형 터미널을 열지 않는다. 암호 입력 후 화면이 비어 있는 것이 정상이다.</td>
+</tr>
+<tr class="odd">
+<td><code>-S none</code></td>
+<td>다른 SSH 연결의 공유 소켓을 사용하지 않는다. 이 탭에서 수명을 관리할 수 있다.</td>
+</tr>
+<tr class="even">
+<td><code>-o</code></td>
+<td>뒤에 하나의 SSH 설정을 전달한다. 여러 설정이면 반복한다.</td>
+</tr>
+<tr class="odd">
+<td><code>StrictHostKeyChecking=yes</code></td>
+<td>처음 대조해 저장한 호스트 키와 일치해야 한다.</td>
+</tr>
+<tr class="even">
+<td><code>ForwardAgent=no</code></td>
+<td>원격지에서 맥북의 SSH 에이전트를 쓰지 못하게 한다.</td>
+</tr>
+<tr class="odd">
+<td><code>ExitOnForwardFailure=yes</code></td>
+<td>로컬 포트를 열지 못하면 종료한다. 목적지 API의 응답은 따로 확인해야 한다.</td>
+</tr>
+<tr class="even">
+<td><code>ConnectTimeout=8</code></td>
+<td>초기 접속과 협상에 기다릴 시간을 초 단위로 지정한다.</td>
+</tr>
+<tr class="odd">
+<td><code>ServerAliveInterval=30</code></td>
+<td>데이터가 오지 않으면 암호화된 채널로 확인 요청을 보낸다.</td>
+</tr>
+<tr class="even">
+<td><code>ServerAliveCountMax=3</code></td>
+<td>응답 없는 확인 요청이 세 번 누적되면 연결을 정리한다. 자동 재접속 기능은 없다.</td>
+</tr>
+<tr class="odd">
+<td><code>-L 127.0.0.1:18081:127.0.0.1:18080</code></td>
+<td>첫 주소는 <strong>맥북</strong>에서만 열리는 포트다. 두 번째 주소는 <strong>맥 미니</strong>가 자신에게 접속할 목적지다.</td>
+</tr>
+</tbody>
+</table>
+<p>브라우저 → 맥북 <code>18081</code> → SSH → 맥 미니 <code>18080</code> 순으로 전달된다. <a href="https://man.openbsd.org/ssh.1">ssh 옵션</a>과 <a href="https://man.openbsd.org/ssh_config.5">연결 설정</a>의 역할을 나눠 보면 다른 서버에도 적용하기 쉽다. 탭 B를 닫거나 <code>Control+C</code>를 누르면 사설 콘솔 접속이 끝난다. 클라우드 서비스와 VM은 그대로 돌아간다.</p>
+<p>브라우저 주소창에 입력한다. 이 HTTP 주소는 맥북의 로컬 터널 전용이다.</p>
+<pre class="text"><code>http://127.0.0.1:18081/console/login</code></pre>
+<p><code>operator</code>로 로그인 → 계정 보안 → 현재 비밀번호 입력 → 인증 앱 설정 → QR 등록 → 복구 코드 8개 별도 보관 → 새 6자리 코드로 확인 및 로그아웃 순이다. 새 코드로 다시 로그인하고 관리자 화면이 보이는지 확인한다.</p>
+</section>
+<section id="first-boot" class="level2">
+<h2 class="anchored" data-anchor-id="first-boot">8. 첫 VM의 공개키, 생성, 부팅</h2>
+<p>맥북 탭 A에서 <a href="../cloud/quick-ko.html#vm">새 키와 생성 명령</a>을 실행한다. 동작을 눈으로 따라가려면 같은 블록에서 마지막 Python 명령만 생략한 뒤 <strong>관리자 → 인스턴스 생성 → 일반 VM</strong>을 사용한다. 두 방식을 동시에 실행하지 않는다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>입력 및 확인</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>이름, 사양</td>
+<td><code>vm-10</code>, 사용자 지정, 1 vCPU, 2 GiB, 20 GB</td>
+</tr>
+<tr class="even">
+<td>SSH</td>
+<td>맥북에서 <code>pbcopy &lt; "$HOME/.ssh/vm-10_ed25519.pub"</code>로 복사한 공개키만 붙여 넣는다.</td>
+</tr>
+<tr class="odd">
+<td>검토</td>
+<td><code>ssh-keygen -lf "$HOME/.ssh/vm-10_ed25519.pub"</code> 출력과 화면의 지문을 비교한다.</td>
+</tr>
+<tr class="even">
+<td>생성 후</td>
+<td>중지 상태, 머신 ID, 디스크 크기를 기록한다. 시작을 누르고 <code>Running</code>과 <code>SSH Ready</code>를 확인한다.</td>
+</tr>
+</tbody>
+</table>
+<p><code>first-vm.py</code>는 <code>GET /api/v1/status</code>에서 빈 목록을 확인하고 <code>POST /api/v1/instances</code>로 생성한다. <code>Idempotency-Key</code>는 같은 요청을 식별하는 UUID다. 작업 기록에서 이름, 지문, ID를 대조하고 중지 상태와 사양이 맞을 때만 새 UUID로 시작을 요청한다. 통신이 끊기면 새로 생성하기 전에 첫 UUID를 활동 기록에서 찾는다.</p>
+<section id="part-13" class="level3">
+<h3 class="anchored" data-anchor-id="part-13">Ubuntu에 처음 들어가기</h3>
+<p><a href="../cloud/quick-ko.html#connect">중지 → 지문 추출 → 다시 시작</a>을 거친다. <code>vm-10_ed25519.pub</code>는 맥북의 사용자 키다. 꺼진 디스크에서 구한 값은 Ubuntu의 서버 키다. 용도가 다르므로 이 두 지문끼리 비교하지 않는다.</p>
+<p>콘솔이 만든 일반 VM용 명령에서 <code>-J mini-01</code>은 중간 호스트, <code>-p 22</code>는 SSH 포트, <code>-i</code>는 맥북 개인키 파일, <code>HostKeyAlias</code>는 IP가 바뀌어도 지문을 찾는 이름이다. <code>vmops@주소</code>가 Ubuntu 계정과 목적지다. 처음에만 대조 후 승인하고 다음부터는 저장된 지문을 엄격히 검사한다. <a href="../cloud/verify-ko.html#guest">게스트 측 검증</a>으로 이동한다.</p>
+<div class="guide-footer">
+<p><a href="../cloud/mini-cloud-ko.html">프로젝트 첫 화면</a>　 <a href="../cloud/verify-ko.html">검증표</a>　 <a href="../cloud/errors-ko.html">오류별 해결 방법</a></p>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sungwoo-b\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

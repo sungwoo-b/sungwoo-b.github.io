@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Manage HTTPS, users, permissions, disk changes, monitoring and recovery.">
+
+<title>03. Run the cloud as an administrator – Sungwoo</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="book.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Sungwoo</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../project.html"> 
+<span class="menu-text">Project</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../statistics.html"> 
+<span class="menu-text">Statistics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../note.html"> 
+<span class="menu-text">Note</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#daily" id="toc-daily" class="nav-link active" data-scroll-target="#daily">1. Start with health and capacity</a></li>
+  <li><a href="#https" id="toc-https" class="nav-link" data-scroll-target="#https">2. Publish over HTTPS</a>
+  <ul class="collapse">
+  <li><a href="#part-3" id="toc-part-3" class="nav-link" data-scroll-target="#part-3">A. Decide which sites to expose</a></li>
+  <li><a href="#part-4" id="toc-part-4" class="nav-link" data-scroll-target="#part-4">B. Prepare the connector on the mini</a></li>
+  <li><a href="#part-5" id="toc-part-5" class="nav-link" data-scroll-target="#part-5">C. Prepare Cloudflare</a></li>
+  <li><a href="#part-6" id="toc-part-6" class="nav-link" data-scroll-target="#part-6">D. Add one route at a time</a></li>
+  </ul></li>
+  <li><a href="#tenant" id="toc-tenant" class="nav-link" data-scroll-target="#tenant">3. Assign users and servers</a>
+  <ul class="collapse">
+  <li><a href="#part-8" id="toc-part-8" class="nav-link" data-scroll-target="#part-8">Suspend access</a></li>
+  </ul></li>
+  <li><a href="#disk" id="toc-disk" class="nav-link" data-scroll-target="#disk">4. Change resources and disks</a></li>
+  <li><a href="#backup" id="toc-backup" class="nav-link" data-scroll-target="#backup">5. Monitor health and check backups</a>
+  <ul class="collapse">
+  <li><a href="#part-11" id="toc-part-11" class="nav-link" data-scroll-target="#part-11">Optional external SSD</a></li>
+  </ul></li>
+  <li><a href="#recovery" id="toc-recovery" class="nav-link" data-scroll-target="#recovery">6. Restart and emergency access</a></li>
+  <li><a href="#part-13" id="toc-part-13" class="nav-link" data-scroll-target="#part-13">7. Deploy an update</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">03. Run the cloud as an administrator</h1>
+</div>
+
+<div>
+  <div class="description">
+    Manage HTTPS, users, permissions, disk changes, monitoring and recovery.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="operator.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="operator-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="paths.html">File locations</a><a href="operator.html" aria-current="page">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+<div class="route">
+<p>Start after signing back in to the private console as <code>operator</code> with a password and authenticator app. Run <code>cd "$HOME/Projects/mini-cloud"</code> on the MacBook and keep a separate <a href="../cloud/build.html#tunnel">SSH tunnel tab</a> open. Use the MacBook for commands unless a step names another machine.</p>
+</div>
+<section id="daily" class="level2">
+<h2 class="anchored" data-anchor-id="daily">1. Start with health and capacity</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> get-started.sh status <span class="kw">&amp;&amp;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py health <span class="kw">&amp;&amp;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py storage-plan <span class="at">--disk-gb</span> 20</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>status</code> checks the private API and role boundaries. <code>health</code> checks host and VM state. <code>storage-plan</code> estimates remaining space after adding a 20 GB boot disk. It allocates no space. Check the ready messages, <code>Health: OK</code> and the remaining capacity together.</p>
+<p>Refresh the dashboard and confirm that the measurement time advances. CPU idle percentage describes current load. VM allocation describes capacity reserved for guests. Defer starts when memory pressure rises, even if estimated available memory looks high. Stopped VMs still occupy storage and count against tenant quotas. Check the per-VM limit, host capacity for running guests and the tenant’s quota.</p>
+</section>
+<section id="https" class="level2">
+<h2 class="anchored" data-anchor-id="https">2. Publish over HTTPS</h2>
+<p>Test private admin sign-in and sign-out first. Keep the recovery codes and emergency route available. You can skip this section for private operation.</p>
+<section id="part-3" class="level3">
+<h3 class="anchored" data-anchor-id="part-3">A. Decide which sites to expose</h3>
+<p>Replace <code>example.org</code> with a domain you control. Check for existing DNS records, sites and Access policies covering <code>console</code> and <code>admin</code> before changing anything. This example uses two new hostnames.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Browser host</th>
+<th>Login path</th>
+<th>Tunnel destination on the mini</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>console.example.org</code></td>
+<td><code>/tenant/login</code></td>
+<td><code>http://127.0.0.1:18090</code></td>
+</tr>
+<tr class="even">
+<td><code>admin.example.org</code></td>
+<td><code>/console/login</code></td>
+<td><code>http://127.0.0.1:18091</code></td>
+</tr>
+</tbody>
+</table>
+<p>These login pages are visible on the Internet. The application enforces account credentials, MFA, rate limits and separated routes. This setup omits the extra Cloudflare Access login and email allowlist. Keep MFA on the Cloudflare dashboard account. To keep administration private, omit the public admin route and use the SSH tunnel. The two-site check will then stop at the admin endpoint.</p>
+</section>
+<section id="part-4" class="level3">
+<h3 class="anchored" data-anchor-id="part-4">B. Prepare the connector on the mini</h3>
+<p>Use the <strong>account that owns Homebrew on the mini</strong>. See the <a href="https://docs.brew.sh/Installation">Homebrew instructions</a> if needed. The connector stays on that Mac.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/opt/homebrew/bin/brew</span> install cloudflared</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/opt/homebrew/bin/cloudflared</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Keep the <code>cloudops</code> desktop session active. On the <strong>MacBook</strong>, replace the first line’s example with your base domain, without <code>https://</code> or <code>admin.</code>. Set <code>DOMAIN</code> again in each new tab.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">DOMAIN</span><span class="op">=</span><span class="st">'example.org'</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-o</span> StrictHostKeyChecking=yes mini-01 <span class="st">'id -un &amp;&amp; /opt/homebrew/bin/cloudflared --version'</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py plan <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Expect <code>cloudops</code>, a version string and the two destinations in the table. <code>plan</code> validates the inputs locally. The next command downloads and verifies Nginx and PCRE2 sources, compiles them on the MacBook and configures two loopback services on the mini. It uses <code>operator</code> as the designated admin. DNS remains unchanged.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py install <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py status <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py admin-status <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The steps are <code>deploy</code> → <code>tenant-direct</code> → <code>admin-on</code> → <code>admin-direct</code>. Confirm the tenant-only gateway, named administrator and app MFA check. Stop before publication if a service is off, MFA is missing or an origin check fails. Keep the private API on port <code>18080</code> out of all public routes.</p>
+</section>
+<section id="part-5" class="level3">
+<h3 class="anchored" data-anchor-id="part-5">C. Prepare Cloudflare</h3>
+<ol type="1">
+<li>Check that the domain is Active and that an active certificate under SSL/TLS → Edge Certificates covers both names. <a href="https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/">Always Use HTTPS</a> affects the entire zone. Consider hostname-specific redirects if existing HTTP services could be affected.</li>
+<li>Under Caching → Cache Rules → Create rule, choose Hostname, equals, and your exact <code>console</code> hostname. Set <strong>Bypass cache</strong> and repeat for <code>admin</code>. Leave Browser TTL unchanged. See <a href="https://developers.cloudflare.com/cache/how-to/cache-rules/settings/">cache eligibility</a>. If the dashboard warns about a missing DNS record, check the name and save just the rule for now.</li>
+<li>In the <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/">Tunnels dashboard</a>, create a Cloudflared tunnel such as <code>mini-cloud</code>. Take only the token value from the installation screen. Keep token-bearing commands out of shell history and the repository.</li>
+<li>On the <strong>MacBook</strong>, run this block and paste the token only at the hidden prompt. Use a single connector service for this setup.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py token <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py tunnel-on <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py tunnel-status <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Check for <code>Tunnel token: saved (0600)</code>, <code>CloudTunnel: connected</code>, <code>/ready HTTP 200</code> and <code>KeepAlive on</code>. The mini stores the token at <code>~/Library/Application Support/CloudTunnel/tenant.token</code>. If the file exists, check status first. A healthy tunnel still needs a web routing test.</p>
+</section>
+<section id="part-6" class="level3">
+<h3 class="anchored" data-anchor-id="part-6">D. Add one route at a time</h3>
+<ul>
+<li>Open Tunnels → your tunnel → Routes → Add route → Published application. Set Subdomain to <code>console</code> and select your domain. Leave Path empty. Choose HTTP and enter <code>127.0.0.1:18090</code> for the URL.</li>
+<li>In this direct-login edition, leave Protect with Access off. Keep the original Host header. Verify app MFA before saving. Look for a Proxied DNS record and open the user login in a private window.</li>
+<li>If you chose public administration, repeat with <code>admin</code> and <code>127.0.0.1:18091</code>. Avoid wildcards, private network routes, guest SSH ports and router forwarding.</li>
+<li>After both routes exist, run this check on the MacBook. It sends anonymous requests to your two sites.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> portal.py verify <span class="st">"</span><span class="va">$DOMAIN</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Look for <code>Direct HTTPS checks: OK</code>. Then verify <a href="../cloud/verify.html#isolation">sessions and SSH revocation</a>. If an internal path or another user’s data becomes accessible, take the affected route offline and investigate through the private tunnel. To take <strong>both</strong> sites offline in an emergency, use <code>/usr/bin/python3 -I -B portal.py tunnel-off "$DOMAIN"</code>. Recover with <code>tunnel-on</code> and <code>verify</code>.</p>
+</section>
+</section>
+<section id="tenant" class="level2">
+<h2 class="anchored" data-anchor-id="tenant">3. Assign users and servers</h2>
+<p>Use separate test identities you control before inviting anyone else. These limits are examples. Have the <a href="../cloud/user.html">user guide</a> ready.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Account</th>
+<th style="text-align: right;">VMs</th>
+<th style="text-align: right;">CPU</th>
+<th style="text-align: right;">Memory</th>
+<th style="text-align: right;">Storage</th>
+<th>First VM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>user-blue</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2 vCPU</td>
+<td style="text-align: right;">4 GiB</td>
+<td style="text-align: right;">40 GB</td>
+<td><code>vm-11</code></td>
+</tr>
+<tr class="even">
+<td><code>user-green</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1 vCPU</td>
+<td style="text-align: right;">2 GiB</td>
+<td style="text-align: right;">20 GB</td>
+<td><code>vm-12</code></td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Open <strong>Users &amp; Quotas → Invite User</strong> and enter a fresh ID and limits. To link existing resources, verify the IDs on the resource row and create the account there. Keep existing IDs out of new invitations.</li>
+<li><strong>View Only</strong> allows the user to read resources and activity. <strong>View and Power</strong> adds start, restart and stop. <strong>Self-Service</strong> also allows creation within quota and removal with disk retention. Grant it only when needed.</li>
+<li>Check the ID and limits before issuing the invitation. The 32-character code appears once and works once within 24 hours. The console sends no email. Confirm the recipient and deliver the ID and code securely. Revoke unused invitations after a leak or expiration before issuing another.</li>
+<li>Ask the user to <a href="../cloud/user.html#join">enroll MFA and prepare a public key</a> and create their dedicated VM. If you provision it yourself, choose <strong>Dedicated SSH</strong> and verify the supplied public key fingerprint through a separate channel. Keep the personal <code>vm-10</code> for the operator.</li>
+<li>Compare the owner, machine ID, size and SSH mode across both views. Dedicated guests have no virtual NIC. An empty IP is normal. Check network requirements before choosing a workload.</li>
+</ol>
+<p>New users must sign in from the same browser within ten minutes of accepting an invitation and enroll MFA. An existing user without MFA needs a trusted private enrollment path on their own device. Keep operator SSH keys and passwords private.</p>
+<section id="part-8" class="level3">
+<h3 class="anchored" data-anchor-id="part-8">Suspend access</h3>
+<p><strong>Disable</strong> blocks a registered account on its next request and prevents fresh sign-in. <strong>Revoke Invitation</strong> cancels an unused invitation. Releasing ownership, revoking a key and stopping a VM are separate actions. Never hand an existing user’s disk to someone else. Check the audit entry for the target, actor, time and outcome.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py access-review</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This lists dedicated guests and socket readiness. With one VM or a stopped guest, the two-user check may be <code>pending</code>. To suspend a relay in an emergency, confirm the full machine ID and user ID in View Ownership. This example affects the <code>vm-11</code> test guest and may end active SSH work.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'vm-11 Machine ID: '</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">read</span> <span class="at">-r</span> <span class="va">MACHINE</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py access-suspend vm-11 <span class="at">--machine</span> <span class="st">"</span><span class="va">$MACHINE</span><span class="st">"</span> <span class="at">--user</span> user-blue</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>After reviewing the suspension, replace <code>access-suspend</code> with <code>access-resume</code> in the same tab to permit new sessions. The user must request a new SSH command.</p>
+</section>
+</section>
+<section id="disk" class="level2">
+<h2 class="anchored" data-anchor-id="disk">4. Change resources and disks</h2>
+<p><strong>CPU and memory.</strong> Record the ID and size. Shut down cleanly. Choose Change Instance Type → Review → Apply Changes → Start. Compare <code>nproc</code> and <code>free -h</code> in Ubuntu.</p>
+<p><strong>Boot disk.</strong> Stop the VM and check its backup. Enter the <strong>final size in GB</strong> in Modify Volume. Enter 40 to grow from 20 to 40 GB. This is difficult to reverse. After boot, check both the device and filesystem with <code>lsblk -b</code> and <code>df -hT /</code>.</p>
+<p><strong>Data volume.</strong> Attach only to a stopped VM after checking the volume ID, owner and machine ID. Device names can change between boots. <a href="../cloud/verify.html#volume">Verify the device</a> before using it. Stop writes, review automatic mounting and unmount the filesystem before detaching.</p>
+<p><strong>Deletion protection.</strong> Enable it for important VMs. Disk retention is a separate option. Use Cancel to test the removal dialog. Verify a recoverable copy and authorization before any real removal.</p>
+</section>
+<section id="backup" class="level2">
+<h2 class="anchored" data-anchor-id="backup">5. Monitor health and check backups</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py monitor-on <span class="kw">&amp;&amp;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py monitor-status <span class="at">--wait</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>monitor-on</code> registers a five-minute sampler. <code>--wait</code> waits up to seven minutes for the next reading. Check <code>Recurring samples: observed</code> and two distinct timestamps. The job can show <code>state=not running</code> between samples. Its 288 readings cover about a day. <code>monitor-off</code> stops collection. MacBook notifications remain a separate feature.</p>
+<p>The following commands apply to a <strong>stopped personal VM</strong>. Check free space before making the copy. Keep the full ID in your private records.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py backup vm-10 <span class="kw">&amp;&amp;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py list</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py recovery-check vm-10</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Enter the saved <code>bk-</code> identifier at the prompt. Confirm <code>Offline restore: verified</code> and cleanup of the temporary copy. This verifies files in a staging directory. You still need a separate boot and application test. A local copy on the same Mac cannot protect you against failure of the device.</p>
+<section id="part-11" class="level3">
+<h3 class="anchored" data-anchor-id="part-11">Optional external SSD</h3>
+<p><strong>Hardware verification remains open.</strong> Mount a separate encrypted APFS volume on the mini. Substitute its actual mount point below. These commands do not format the drive. Start with the destination and free-space check.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py export-backup <span class="at">--drive</span> <span class="st">"/Volumes/CloudVault"</span> <span class="at">--dry-run</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Run the next command only after confirming permission to copy user data, the device and the backup ID. This writes a real copy.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py export-backup <span class="at">--drive</span> <span class="st">"/Volumes/CloudVault"</span> <span class="at">--check-restore</span> vm-10</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Retain the original. Record the ID, date, destination and file check results. Mark failed attempts as unverified.</p>
+</section>
+</section>
+<section id="recovery" class="level2">
+<h2 class="anchored" data-anchor-id="recovery">6. Restart and emergency access</h2>
+<p>A host restart interrupts users. Schedule it when you can unlock FileVault and sign in locally. For this drill, leave only <code>vm-10</code> running and shut down other VMs cleanly.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py recovery vm-10 on <span class="kw">&amp;&amp;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py health</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Confirm <code>running</code>, <code>ready</code> and <code>armed</code>. Save any work, then shut down the guest while keeping the next boot armed.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py prepare-restart vm-10</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Look for <code>Prepared for Mac restart</code>, <code>stopped</code> and <code>armed</code>. Restart the mini from the Apple menu, then sign in to the <code>cloudops</code> desktop.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py check-restart vm-10 <span class="kw">&amp;&amp;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py health</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Check <code>Mac restart recovery: verified</code> and the original machine ID. Recheck <a href="../cloud/verify.html#guest">guest login</a>, scheduled samples and both web routes. After eight continuous hours, run <code>/usr/bin/python3 -I -B server/ops.py overnight vm-10</code>. To disable future automatic starts, use <code>recovery vm-10 off</code>.</p>
+<p>If the admin site fails, open the <a href="../cloud/build.html#tunnel">private SSH tunnel</a> and enter <code>http://127.0.0.1:18081/console/login</code>. Offsite, first confirm the management network and <code>mini-01</code> alias work. Run <code>status</code> and <code>health</code>, then <a href="../cloud/errors.html#web">check web errors</a>.</p>
+<p>Review <a href="../cloud/paths.html#retain">what to retain</a> and <a href="../cloud/paths.html#accounts">where accounts and audit events live</a> before planning cleanup.</p>
+</section>
+<section id="part-13" class="level2">
+<h2 class="anchored" data-anchor-id="part-13">7. Deploy an update</h2>
+<p>Only apply reviewed changes from the same lab edition. Rebuild changes under <code>server/console-ui</code> with <code>bash get-started.sh ui</code>. For an <strong>API update</strong>, finish web and relay work, sign out and run <code>/usr/bin/python3 -I -B server/install-api.py --upgrade</code>. For a <strong>CloudHost update</strong>, stop every VM first and run <code>/usr/bin/python3 -I -B server/install.py --upgrade</code>. Update CloudHost first when both change. Retain the prior release and backups. Repeat the affected <a href="../cloud/verify.html">acceptance checks</a>.</p>
+<div class="guide-footer">
+<p><a href="../project/mini-cloud.html">Project home</a>　 <a href="../cloud/verify.html">Test checklist</a>　 <a href="../cloud/errors.html">Troubleshooting</a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sungwoo-b\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

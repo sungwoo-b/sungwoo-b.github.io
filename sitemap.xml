@@ -1,75 +1,163 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://sungwoo-b.github.io/note.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
-  </url>
-  <url>
-    <loc>https://sungwoo-b.github.io/statistics.html</loc>
-    <lastmod>2025-12-08T08:50:16.360Z</lastmod>
+    <loc>https://sungwoo-b.github.io/index.html</loc>
+    <lastmod>2026-12-31T08:25:30.493Z</lastmod>
   </url>
   <url>
     <loc>https://sungwoo-b.github.io/project.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/project/digit.html</loc>
-    <lastmod>2025-12-08T08:50:16.354Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/errors.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/project/stuffplus.html</loc>
-    <lastmod>2025-12-08T08:50:16.360Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/architecture.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/note/annotation.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/history-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/note/tableau.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/errors-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/note/python.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/user-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.487Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/note/outofdate.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/verify.html</loc>
+    <lastmod>2026-12-31T08:25:30.487Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/index.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/paths.html</loc>
+    <lastmod>2026-12-31T08:25:30.487Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/note/venv.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/user.html</loc>
+    <lastmod>2026-12-31T08:25:30.487Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/note/git.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/files.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
   </url>
   <url>
-    <loc>https://sungwoo-b.github.io/note/sql.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
-  </url>
-  <url>
-    <loc>https://sungwoo-b.github.io/note/quarto.html</loc>
-    <lastmod>2025-12-08T08:50:15.894Z</lastmod>
-  </url>
-  <url>
-    <loc>https://sungwoo-b.github.io/project/redcross.html</loc>
-    <lastmod>2025-12-08T08:50:16.360Z</lastmod>
-  </url>
-  <url>
-    <loc>https://sungwoo-b.github.io/project/seaice.html</loc>
-    <lastmod>2025-12-08T08:50:16.360Z</lastmod>
+    <loc>https://sungwoo-b.github.io/cloud/verify-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.487Z</lastmod>
   </url>
   <url>
     <loc>https://sungwoo-b.github.io/about.html</loc>
-    <lastmod>2025-12-08T08:50:15.888Z</lastmod>
+    <lastmod>2026-12-31T08:25:30.476Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/sql.html</loc>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/outofdate.html</loc>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/annotation.html</loc>
+    <lastmod>2026-12-31T08:25:30.493Z</lastmod>
   </url>
   <url>
     <loc>https://sungwoo-b.github.io/stats/probability.html</loc>
-    <lastmod>2025-12-08T08:50:16.360Z</lastmod>
+    <lastmod>2026-12-31T08:25:30.934Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/project/redcross.html</loc>
+    <lastmod>2026-12-31T08:25:30.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/project/digit.html</loc>
+    <lastmod>2026-12-31T08:25:30.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/project/mini-cloud.html</loc>
+    <lastmod>2026-12-31T08:25:30.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/project/stuffplus.html</loc>
+    <lastmod>2026-12-31T08:25:30.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/project/seaice.html</loc>
+    <lastmod>2026-12-31T08:25:30.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/git.html</loc>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/quarto.html</loc>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/tableau.html</loc>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/python.html</loc>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note/venv.html</loc>
+    <lastmod>2026-12-31T08:25:30.494Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/note.html</loc>
+    <lastmod>2026-12-31T08:25:30.493Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/history.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/operator-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.486Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/paths-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.486Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/mini-cloud-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.484Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/files-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/architecture-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/operator.html</loc>
+    <lastmod>2026-12-31T08:25:30.486Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/build-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/quick-ko.html</loc>
+    <lastmod>2026-12-31T08:25:30.487Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/quick.html</loc>
+    <lastmod>2026-12-31T08:25:30.487Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/cloud/build.html</loc>
+    <lastmod>2026-12-31T08:25:30.478Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sungwoo-b.github.io/statistics.html</loc>
+    <lastmod>2026-12-31T08:25:30.933Z</lastmod>
   </url>
 </urlset>

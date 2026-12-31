@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Trace a dashboard edit from the MacBook to the Mac mini. Find accounts, VM disks and backups, then check what is safe to clean up.">
+
+<title>Where files live and services run – Sungwoo</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-a3e212a3e88ec142cac90d7a5c41b7af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="book.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Sungwoo</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../project.html"> 
+<span class="menu-text">Project</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../statistics.html"> 
+<span class="menu-text">Statistics</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../note.html"> 
+<span class="menu-text">Note</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#which-copy" id="toc-which-copy" class="nav-link active" data-scroll-target="#which-copy">1. Find the right copy</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link" data-scroll-target="#source">2. MacBook source tree</a></li>
+  <li><a href="#deploy" id="toc-deploy" class="nav-link" data-scroll-target="#deploy">3. Follow an edit into a release</a></li>
+  <li><a href="#services" id="toc-services" class="nav-link" data-scroll-target="#services">4. Mac mini programs and automatic startup</a>
+  <ul class="collapse">
+  <li><a href="#active" id="toc-active" class="nav-link" data-scroll-target="#active">Which release is registered?</a></li>
+  </ul></li>
+  <li><a href="#accounts" id="toc-accounts" class="nav-link" data-scroll-target="#accounts">5. Accounts, sessions and audit history</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">6. The guest disk and recovery files</a>
+  <ul class="collapse">
+  <li><a href="#inspect" id="toc-inspect" class="nav-link" data-scroll-target="#inspect">Check capacity and service health</a></li>
+  </ul></li>
+  <li><a href="#retain" id="toc-retain" class="nav-link" data-scroll-target="#retain">7. What can be cleaned up?</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Where files live and services run</h1>
+</div>
+
+<div>
+  <div class="description">
+    Trace a dashboard edit from the MacBook to the Mac mini. Find accounts, VM disks and backups, then check what is safe to clean up.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="paths.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="paths-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="paths.html" aria-current="page">File locations</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+<div class="route">
+<p><strong>Where does my work go?</strong> Edit the dashboard on the MacBook. The mini serves the last deployed build. A file saved inside Ubuntu lives on that guest’s disk. Publishing a guide to GitHub Pages updates the documentation alone.</p>
+</div>
+<section id="which-copy" class="level2">
+<h2 class="anchored" data-anchor-id="which-copy">1. Find the right copy</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What you want to change</th>
+<th>Start here</th>
+<th>Check the result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A dashboard button or the Mac mini drawing</td>
+<td>MacBook, <code>server/console-ui/src/</code></td>
+<td>Rebuild the UI and deploy CloudAPI. Reload the correct portal.</td>
+</tr>
+<tr class="even">
+<td>Login, roles or quotas</td>
+<td>MacBook, <code>server/CloudAPI/src/main/</code> and the relevant Python helper</td>
+<td>Run the API tests and verify with two lab accounts.</td>
+</tr>
+<tr class="odd">
+<td>VM power, virtual devices or restart policy</td>
+<td>MacBook, <code>server/CloudHost/</code></td>
+<td>Schedule a host service update with every VM stopped.</td>
+</tr>
+<tr class="even">
+<td>The public hostnames and paths</td>
+<td>MacBook, <code>server/gateway/</code> and the tunnel route in Cloudflare</td>
+<td>Verify both portals and their rejected paths.</td>
+</tr>
+<tr class="odd">
+<td>A program installed in Ubuntu</td>
+<td>Guest shell, under the guest account or a mounted volume</td>
+<td>Reconnect to the same machine ID and check the file.</td>
+</tr>
+<tr class="even">
+<td>This guide</td>
+<td>Pages repository, <code>project/mini-cloud.qmd</code> and <code>cloud/</code></td>
+<td>Render locally, then check the Pages deployment.</td>
+</tr>
+</tbody>
+</table>
+<p>A path starting with <code>~</code> belongs to the account running that command. On the MacBook that is your own home. On the mini it is <code>/Users/cloudops</code>. After connecting to Ubuntu it is the guest user’s home. Use <code>whoami</code>, <code>hostname</code> and <code>pwd</code> whenever the prompt is ambiguous.</p>
+</section>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">2. MacBook source tree</h2>
+<p>The original project kept deployment code, audit scripts and documentation together in a private workspace. The public <a href="../cloud/quick.html#download">lab archive</a> contains a selection for clean machines. Its preferred root is <code>~/Projects/mini-cloud</code>. If you keep your own checkout elsewhere, substitute that path in the first <code>cd</code>. The file writer in the <a href="../cloud/files.html#recipe">source browser</a> uses the lab path.</p>
+<pre class="text"><code>&lt;workspace&gt;/
+├── get-started.sh    first-vm.py    portal.py
+├── README.md         SHA256SUMS
+├── examples/
+│   ├── 08-image/
+│   ├── 08-instance/
+│   └── 09-cli/Sources/cloud/host.py
+└── server/
+    ├── install.py    remote.py    install-jdk.py
+    ├── install-api.py    api_remote.py    console-user.py
+    ├── ops.py    operations.py    backups.py    ssh-client.py
+    ├── CloudHost/
+    │   ├── CloudHost.swift    Instance.swift
+    │   └── ControlSocket.swift    Recovery.swift
+    ├── CloudAPI/
+    │   ├── pom.xml    provision.py    power.py    data_volumes.py
+    │   └── src/
+    │       ├── main/java/local/cloudvm/api/
+    │       ├── main/resources/
+    │       └── test/
+    ├── console-ui/
+    │   ├── src/    package.json    package-lock.json
+    │   └── vite.config.js
+    └── gateway/
+        ├── nginx.conf    cloud-api.conf    render.py
+        └── service.py    admin_service.py    tunnel_service.py</code></pre>
+<p>The tree shows selected files from the lab. <strong>To locate an existing project</strong>, search Finder for <code>install-api.py</code> and open the parent of <code>server</code>. In this project the original workspace has <code>server</code>, <code>examples</code>, <code>audit</code> and <code>guide</code> side by side. The nested <code>guide/mini-cloud/server</code> belongs to the lab copy. Select a folder in Finder and press <strong>Option+Command+C</strong> to copy its full path.</p>
+<p>The Pages checkout lives in a separate folder on the MacBook. Look for both <code>_quarto.yml</code> and <code>project/mini-cloud.qmd</code> under a path such as <code>~/Desktop/&lt;GitHub username&gt;.github.io/</code>. If you edit a chapter under <code>guide/site/</code>, copy it to the same relative path in the checkout. Use <code>git diff</code> and <code>git status</code> to review edits and new files. The two folders do not sync automatically.</p>
+<p>For a fresh lab, extract the archive and check its location in a local MacBook terminal.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-d</span> server/CloudHost server/CloudAPI server/console-ui server/gateway <span class="kw">&amp;&amp;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> <span class="at">-f</span> examples/09-cli/Sources/cloud/host.py <span class="kw">&amp;&amp;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'Workspace: OK\n'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>pwd</code> prints the resolved directory. <code>ls -d</code> shows the folders themselves. <code>test -f</code> checks the shared VM helper. The final line appears only if all checks succeed. For a missing path, look for a nested extraction directory or a different checkout before creating anything.</p>
+<p><strong>Keep the complete private workspace.</strong> In the original build, <code>server/install.py</code> also reads <code>examples/09-cli/.cloud-lab/mini-01-before-vm-03.json</code>. That private baseline is specific to the original equipment. The lab uses an empty machine list instead. Both editions still import <code>examples/09-cli/Sources/cloud/host.py</code> when packaging a release. Deleting <code>examples/</code> breaks later deployments.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Original workspace or laptop</th>
+<th>Contents and handling</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>server/tests/</code> and <code>audit/</code></td>
+<td>Development tests and host inspection tools. Some are specific to the original deployment.</td>
+</tr>
+<tr class="even">
+<td><code>guide/mini-cloud/</code></td>
+<td>Clean-install source assembled for publication. It has its own installation rules.</td>
+</tr>
+<tr class="odd">
+<td><code>guide/site/</code> and <code>guide/tools/</code></td>
+<td>Documentation working copy and scripts for the source viewer, packaging and checks.</td>
+</tr>
+<tr class="even">
+<td>Separate Pages checkout</td>
+<td>English entry in <code>project/mini-cloud.qmd</code>, Korean entry in <code>cloud/mini-cloud-ko.qmd</code>, paired chapters under <code>cloud/</code>. Edit the QMD sources. Quarto produces <code>_site/</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>~/.ssh/</code></td>
+<td>Client configuration, host key records and identity files. Register the public <code>.pub</code> file. Keep private keys off the site and outside the project tree.</td>
+</tr>
+<tr class="even">
+<td><code>~/Library/Application Support/CloudAlerts/</code></td>
+<td>Optional laptop notification helper in the original installation. The mini has its own scheduled monitor.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="deploy" class="level2">
+<h2 class="anchored" data-anchor-id="deploy">3. Follow an edit into a release</h2>
+<p>For a concrete example, start with <code>server/console-ui/src/MacMini.jsx</code>. This is the console drawing. The website diagram is a separate static SVG in <code>cloud/map.svg</code>.</p>
+<ol type="1">
+<li><strong>Edit on the MacBook.</strong> Change the React component or its CSS. Text shared with the API lives in <code>server/CloudAPI/src/main/resources/labels_en.properties</code> and <code>labels_ko.properties</code>.</li>
+<li><strong>Build on the MacBook.</strong> The lab’s <code>bash get-started.sh ui</code> runs <code>npm ci</code> followed by <code>npm run build</code>. Vite writes <code>dashboard.js</code>, <code>dashboard.css</code>, <code>framework.js</code> and <code>rolldown-runtime.js</code> under <code>server/CloudAPI/src/main/resources/ui/</code>. These generated files can be overwritten on the next build.</li>
+<li><strong>Package for SSH.</strong> <code>server/install-api.py</code> collects the selected Java sources, tests, Python helpers, resources and built UI. A source edit alone leaves the active mini unchanged.</li>
+<li><strong>Build on the mini.</strong> <code>api_remote.py</code> stages the project, runs Maven and checks the test reports. After successful checks it stages <code>cloud-api.jar</code> with the helper scripts and a checksum. The installer points the API job to a release directory and checks the service.</li>
+<li><strong>Verify the result.</strong> Save open work before a switch. An API restart ends in-memory web sessions. Sign in again, check the edited screen and run the <a href="../cloud/verify.html#smoke">acceptance checks</a>. If the old UI remains, compare the built files and active release before trying another upgrade.</li>
+</ol>
+<p>For changes to Swift, <code>server/install.py</code> sends a different bundle. <code>server/remote.py</code> builds and signs CloudHost on the mini. The Nginx deployment stages a binary and rendered configuration for each portal. Follow the <a href="../cloud/operator.html#part-13">update sequence</a> only for the matching edition. Never run first-install initialization over an existing host.</p>
+</section>
+<section id="services" class="level2">
+<h2 class="anchored" data-anchor-id="services">4. Mac mini programs and automatic startup</h2>
+<p>These paths belong to the <code>cloudops</code> account. <code>&lt;release&gt;</code> represents a directory name derived from the packaged contents. Each service has its own value. Optional services appear after configuration.</p>
+<pre class="text"><code>/Users/cloudops/Library/
+├── Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home/bin/java
+├── LaunchAgents/
+└── Application Support/
+    ├── CloudHost/&lt;release&gt;/
+    │   ├── CloudHost
+    │   ├── baseline.json
+    │   └── limits.json
+    ├── CloudAPI/
+    │   ├── &lt;release&gt;/
+    │   │   ├── cloud-api.jar    jar.sha256
+    │   │   ├── host.py    provision.py    power.py    ssh_gateway.py
+    │   │   └── reader.key    admin.key
+    │   ├── console-users/    console-keys/    console-mfa/
+    │   ├── operations/audit/
+    │   └── maven-repo/
+    ├── CloudGateway/&lt;release&gt;/
+    │   └── nginx    nginx.conf    cloud-api.conf    domain
+    ├── CloudAdminGateway/&lt;release&gt;/
+    │   └── nginx    nginx.conf    cloud-api.conf    account
+    └── CloudTunnel/tenant.token</code></pre>
+<p>The files under <code>~/Library/LaunchAgents/</code> tell macOS which program to launch for this user. Signing in to the desktop starts the configured jobs. Screen lock leaves the session active. After a Mac reboot, disk unlock and desktop sign-in may still require someone on site.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Job file</th>
+<th>What runs</th>
+<th>Where to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>local.cloudvm.host.plist</code></td>
+<td>Swift VM controller</td>
+<td><code>~/CloudData/run/host.sock</code></td>
+</tr>
+<tr class="even">
+<td><code>local.cloudvm.api.plist</code></td>
+<td>Java serving the API and React console</td>
+<td><code>127.0.0.1:18080</code></td>
+</tr>
+<tr class="odd">
+<td><code>local.cloudvm.gateway.plist</code></td>
+<td>Tenant Nginx</td>
+<td><code>127.0.0.1:18090</code></td>
+</tr>
+<tr class="even">
+<td><code>local.cloudvm.admin-gateway.plist</code></td>
+<td>Admin Nginx</td>
+<td><code>127.0.0.1:18091</code></td>
+</tr>
+<tr class="odd">
+<td><code>local.cloudvm.tunnel.plist</code></td>
+<td><code>/opt/homebrew/bin/cloudflared</code></td>
+<td>Connector readiness at <code>127.0.0.1:18092/ready</code></td>
+</tr>
+<tr class="even">
+<td><code>local.cloudvm.health.plist</code></td>
+<td><code>~/CloudData/health/monitor.py</code> every five minutes</td>
+<td>Timestamp in <code>health/history.json</code></td>
+</tr>
+</tbody>
+</table>
+<section id="active" class="level3">
+<h3 class="anchored" data-anchor-id="active">Which release is registered?</h3>
+<p>Open a <strong>MacBook terminal</strong> after <a href="../cloud/build.html#ssh">configuring SSH</a>. This reads selected launch settings and job states. It does not start jobs or print credential files.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-T</span> <span class="at">-o</span> StrictHostKeyChecking=yes <span class="at">-o</span> ForwardAgent=no <span class="at">-o</span> ClearAllForwardings=yes mini-01 /bin/sh <span class="at">-s</span> <span class="op">&lt;&lt;'HOST'</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">set -eu</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="st">test "$(id -un)" = cloudops</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="st">cd "$HOME/Library/LaunchAgents"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="st">for service in host api gateway admin-gateway tunnel health</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="st">do</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="st">  label="local.cloudvm.$service"</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="st">  file="$label.plist"</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="st">  if [ ! -f "$file" ]; then</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="st">    printf '%s  no plist\n' "$label"</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="st">    continue</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="st">  fi</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="st">  case "$service" in</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="st">    api|gateway|admin-gateway) field=WorkingDirectory ;;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="st">    health) field=ProgramArguments.3 ;;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="st">    *) field=ProgramArguments.0 ;;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="st">  esac</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="st">  printf '%s  ' "$label"</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="st">  /usr/bin/plutil -extract "$field" raw -o - "$file"</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="st">  /bin/launchctl print "gui/$(id -u)/$label" 2&gt;/dev/null |</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="st">    /usr/bin/awk '/^[[:space:]]*state = / {print; seen=1; exit} END {if (!seen) print "  state unavailable"}'</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="st">done</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="op">HOST</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The quoted <code>HOST</code> delimiter leaves <code>$HOME</code> for the remote shell. <code>-T</code> skips a terminal. The SSH options require the known host and disable agent and port forwarding. <code>plutil</code> extracts only the configured directory or program path. <code>launchctl</code> reports the loaded job’s state separately. Folder modification time alone cannot identify the active build.</p>
+<p>Expect the configured path and <code>state = running</code> for each continuous service. A timed health job may show <code>not running</code> between samples. <code>no plist</code> can be normal before enabling a feature. For <code>state unavailable</code>, confirm the desktop login and job registration. A plist on disk alone cannot prove that a service responds.</p>
+</section>
+</section>
+<section id="accounts" class="level2">
+<h2 class="anchored" data-anchor-id="accounts">5. Accounts, sessions and audit history</h2>
+<p>All paths below start at <code>~/Library/Application Support/CloudAPI/</code> on the mini. Account and history directories sit beside the release directories. This lets a software upgrade preserve them.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>console-users/&lt;user&gt;.json</code></td>
+<td>User ID, role, password verifier and account settings including applicable permissions and quotas. Use the console to reset a password.</td>
+</tr>
+<tr class="even">
+<td><code>console-keys/&lt;user&gt;.json</code></td>
+<td>Saved SSH public keys, labels and fingerprints for the operator. The client retains the private key.</td>
+</tr>
+<tr class="odd">
+<td><code>console-mfa/</code></td>
+<td>Authenticator enrollment and recovery state. The encrypted vault and its key must be protected together.</td>
+</tr>
+<tr class="even">
+<td><code>operations/</code></td>
+<td>Request records and outcomes. Use the request ID before retrying a change.</td>
+</tr>
+<tr class="odd">
+<td><code>operations/audit/current.jsonl</code> and <code>previous.jsonl</code></td>
+<td>Current and rotated audit events when present. Compare actor, target, time and outcome in the audit screen.</td>
+</tr>
+<tr class="even">
+<td><code>&lt;release&gt;/reader.key</code> and <code>admin.key</code></td>
+<td>Private service credentials. Keep the entire release out of the public archive.</td>
+</tr>
+</tbody>
+</table>
+<p>Browser sessions live in the API process. Signing in again after an API switch is expected. A VM backup covers different data. Prepare a separate protected recovery plan for the account store and deployment settings.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">6. The guest disk and recovery files</h2>
+<p>The first install creates only the initial directories. Later actions add the other entries. <code>vm-10</code> is an example. Do not create these paths by hand to make a check pass.</p>
+<pre class="text"><code>/Users/cloudops/CloudData/
+├── images/ubuntu-26.04-arm64/20261212/base/
+├── instances/vm-10/
+│   ├── disk.raw    instance.json    MachineIdentifier
+│   ├── efi.nvram    mac-address.txt
+│   ├── seed/    seed.iso
+│   └── deletion-protection.json
+├── volumes/&lt;volume-id&gt;/
+│   ├── data.raw
+│   └── volume.json
+├── deleted/&lt;machine-id&gt;/
+├── backups/&lt;backup-id&gt;/manifest.json
+├── config-backups/    volume-backups/
+├── restores/    recovery/    recovery-checks/
+├── guest-access/    key-bindings/    host-jobs/
+├── health/monitor.py    health/history.json
+├── logs/cloudhost.log    logs/cloudapi.log
+└── run/host.sock</code></pre>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Event</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Create a VM</td>
+<td>The host uses the verified image under <code>images/</code>. Ubuntu and files on its root filesystem live in <code>disk.raw</code>. <code>instance.json</code> describes the VM. Keep the identifier, EFI state and seed files with it. The protection file depends on the VM’s settings.</td>
+</tr>
+<tr class="even">
+<td>Attach a data disk</td>
+<td><code>volumes/&lt;volume-id&gt;/data.raw</code> holds its data and <code>volume.json</code> describes it. <code>instance.json</code> tracks the attachment. A file in <code>/mnt/data01</code> lands there only while the volume is mounted. Check <code>findmnt /mnt/data01</code> in Ubuntu first.</td>
+</tr>
+<tr class="odd">
+<td>Resize or archive</td>
+<td><code>config-backups/</code> stores previous configurations. <code>volume-backups/</code> can hold pre-expansion disk copies. <code>deleted/</code> contains removal records and may still contain a retained disk.</td>
+</tr>
+<tr class="even">
+<td>Back up or restore</td>
+<td><code>backups/</code> stores the manifest and files for each backup. <code>restores/</code> stages temporary copies. <code>recovery-checks/</code> contains receipts. A receipt alone cannot restore data. See <a href="../cloud/operator.html#backup">offline and SSD checks</a>.</td>
+</tr>
+<tr class="odd">
+<td>Change boot or access rules</td>
+<td><code>recovery/</code> keeps restart policy. <code>guest-access/</code> holds relay policy. <code>key-bindings/</code> preserves key reservations, including ones that can outlive a VM.</td>
+</tr>
+<tr class="even">
+<td>Investigate a failure</td>
+<td>Compare <code>host-jobs/</code>, <code>health/</code> and the host and API logs with audit timestamps. Each gateway writes its own <code>error.log</code> in its application folder. <code>run/</code> holds local communication sockets.</td>
+</tr>
+</tbody>
+</table>
+<section id="inspect" class="level3">
+<h3 class="anchored" data-anchor-id="inspect">Check capacity and service health</h3>
+<p>Start on the MacBook. This checks disk usage on the mini without printing account or key contents. On a large archive <code>du</code> may take time.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-T</span> <span class="at">-o</span> StrictHostKeyChecking=yes <span class="at">-o</span> ForwardAgent=no <span class="at">-o</span> ClearAllForwardings=yes mini-01 /bin/sh <span class="at">-s</span> <span class="op">&lt;&lt;'HOST'</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="st">set -eu</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="st">test "$(id -un)" = cloudops</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">cd "$HOME/CloudData"</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="st">pwd</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="st">df -h .</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="st">for name in images instances volumes backups deleted restores logs health</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="st">do</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="st">  if [ -d "$name" ]; then</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="st">    du -sh "$name"</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="st">  else</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="st">    printf '%s  absent\n' "$name"</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="st">  fi</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="st">done</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="st">if [ -S run/host.sock ]; then</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="st">  printf 'Control socket present\n'</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="st">fi</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="op">HOST</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>df -h .</code> shows free space on the containing filesystem. <code>du -sh</code> summarizes allocated blocks by directory. Sparse files and shared blocks can make these totals differ from the advertised capacity of virtual disks. <code>absent</code> may be normal for unused features. A socket file alone is insufficient evidence of a healthy process.</p>
+<p>From the matching lab checkout, check the API and host next.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/Projects/mini-cloud"</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/install-api.py <span class="at">--status</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/usr/bin/python3</span> <span class="at">-I</span> <span class="at">-B</span> server/ops.py health</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Look for <code>CloudAPI: ready</code>, <code>CloudHost: ready</code> and <code>Health: OK</code>. If any check fails, save the first error and <a href="../cloud/errors.html#web">inspect the affected service</a> before changing anything.</p>
+</section>
+</section>
+<section id="retain" class="level2">
+<h2 class="anchored" data-anchor-id="retain">7. What can be cleaned up?</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Examples</th>
+<th>Prerequisite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rebuild locally</td>
+<td>Quarto <code>_site/</code> and <code>.quarto/</code>, the frontend <code>node_modules/</code> and generated UI files</td>
+<td>Keep source, assets and the lockfile. Confirm you can reproduce the output in another directory. Reinstalling dependencies may require internet access.</td>
+</tr>
+<tr class="even">
+<td>Review first</td>
+<td>Old releases, Maven cache, rotated logs, pre-change copies, retained disks, backup sets and unfinished restores</td>
+<td>Identify the active release, retention rules, user ownership, pending jobs and rollback needs. Confirm an independent restore before retiring the last good copy.</td>
+</tr>
+<tr class="odd">
+<td>Keep together</td>
+<td>VM directories, attached and detached volumes, account and MFA state, private keys, policies, images, installation markers and launch settings</td>
+<td>Use the matching management tools. Keep private recovery material in a protected location separate from public source.</td>
+</tr>
+</tbody>
+</table>
+<p>An empty instance list says nothing about detached disks, archived machines or backups. Before retiring data, compare machine and volume IDs, owner and backup ID. After any approved cleanup, recheck the inventory, free space, login and <a href="../cloud/user.html#persist">a sample file</a>.</p>
+<div class="guide-footer">
+<p><a href="../project/mini-cloud.html">Project home</a>　 <a href="../cloud/verify.html">Test checklist</a>　 <a href="../cloud/errors.html">Troubleshooting</a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sungwoo-b\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
