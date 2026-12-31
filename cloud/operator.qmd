@@ -1,0 +1,213 @@
+---
+title: "03. Run the cloud as an administrator"
+description: "Manage HTTPS, users, permissions, disk changes, monitoring and recovery."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="operator.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="operator-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html" aria-current="page">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+::: {.route}
+Start after signing back in to the private console as `operator` with a password and authenticator app. Run `cd "$HOME/Projects/mini-cloud"` on the MacBook and keep a separate [SSH tunnel tab](build.qmd#tunnel) open. Use the MacBook for commands unless a step names another machine.
+:::
+
+## 1. Start with health and capacity {#daily}
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+bash get-started.sh status &&
+/usr/bin/python3 -I -B server/ops.py health &&
+/usr/bin/python3 -I -B server/ops.py storage-plan --disk-gb 20
+```
+
+`status` checks the private API and role boundaries. `health` checks host and VM state. `storage-plan` estimates remaining space after adding a 20 GB boot disk. It allocates no space. Check the ready messages, `Health: OK` and the remaining capacity together.
+
+Refresh the dashboard and confirm that the measurement time advances. CPU idle percentage describes current load. VM allocation describes capacity reserved for guests. Defer starts when memory pressure rises, even if estimated available memory looks high. Stopped VMs still occupy storage and count against tenant quotas. Check the per-VM limit, host capacity for running guests and the tenant’s quota.
+
+## 2. Publish over HTTPS {#https}
+
+Test private admin sign-in and sign-out first. Keep the recovery codes and emergency route available. You can skip this section for private operation.
+
+### A. Decide which sites to expose {#part-3}
+
+Replace `example.org` with a domain you control. Check for existing DNS records, sites and Access policies covering `console` and `admin` before changing anything. This example uses two new hostnames.
+
+| Browser host | Login path | Tunnel destination on the mini |
+|---|---|---|
+| `console.example.org` | `/tenant/login` | `http://127.0.0.1:18090` |
+| `admin.example.org` | `/console/login` | `http://127.0.0.1:18091` |
+
+These login pages are visible on the Internet. The application enforces account credentials, MFA, rate limits and separated routes. This setup omits the extra Cloudflare Access login and email allowlist. Keep MFA on the Cloudflare dashboard account. To keep administration private, omit the public admin route and use the SSH tunnel. The two-site check will then stop at the admin endpoint.
+
+### B. Prepare the connector on the mini {#part-4}
+
+Use the **account that owns Homebrew on the mini**. See the [Homebrew instructions](https://docs.brew.sh/Installation) if needed. The connector stays on that Mac.
+
+```bash
+/opt/homebrew/bin/brew install cloudflared
+/opt/homebrew/bin/cloudflared --version
+```
+
+Keep the `cloudops` desktop session active. On the **MacBook**, replace the first line’s example with your base domain, without `https://` or `admin.`. Set `DOMAIN` again in each new tab.
+
+```bash
+DOMAIN='example.org'
+ssh -o StrictHostKeyChecking=yes mini-01 'id -un && /opt/homebrew/bin/cloudflared --version' &&
+/usr/bin/python3 -I -B portal.py plan "$DOMAIN"
+```
+
+Expect `cloudops`, a version string and the two destinations in the table. `plan` validates the inputs locally. The next command downloads and verifies Nginx and PCRE2 sources, compiles them on the MacBook and configures two loopback services on the mini. It uses `operator` as the designated admin. DNS remains unchanged.
+
+```bash
+/usr/bin/python3 -I -B portal.py install "$DOMAIN" &&
+/usr/bin/python3 -I -B portal.py status "$DOMAIN" &&
+/usr/bin/python3 -I -B portal.py admin-status "$DOMAIN"
+```
+
+The steps are `deploy` → `tenant-direct` → `admin-on` → `admin-direct`. Confirm the tenant-only gateway, named administrator and app MFA check. Stop before publication if a service is off, MFA is missing or an origin check fails. Keep the private API on port `18080` out of all public routes.
+
+### C. Prepare Cloudflare {#part-5}
+
+1. Check that the domain is Active and that an active certificate under SSL/TLS → Edge Certificates covers both names. [Always Use HTTPS](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/) affects the entire zone. Consider hostname-specific redirects if existing HTTP services could be affected.
+2. Under Caching → Cache Rules → Create rule, choose Hostname, equals, and your exact `console` hostname. Set **Bypass cache** and repeat for `admin`. Leave Browser TTL unchanged. See [cache eligibility](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/). If the dashboard warns about a missing DNS record, check the name and save just the rule for now.
+3. In the [Tunnels dashboard](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/), create a Cloudflared tunnel such as `mini-cloud`. Take only the token value from the installation screen. Keep token-bearing commands out of shell history and the repository.
+4. On the **MacBook**, run this block and paste the token only at the hidden prompt. Use a single connector service for this setup.
+
+```bash
+/usr/bin/python3 -I -B portal.py token "$DOMAIN" &&
+/usr/bin/python3 -I -B portal.py tunnel-on "$DOMAIN" &&
+/usr/bin/python3 -I -B portal.py tunnel-status "$DOMAIN"
+```
+
+Check for `Tunnel token: saved (0600)`, `CloudTunnel: connected`, `/ready HTTP 200` and `KeepAlive on`. The mini stores the token at `~/Library/Application Support/CloudTunnel/tenant.token`. If the file exists, check status first. A healthy tunnel still needs a web routing test.
+
+### D. Add one route at a time {#part-6}
+
+- Open Tunnels → your tunnel → Routes → Add route → Published application. Set Subdomain to `console` and select your domain. Leave Path empty. Choose HTTP and enter `127.0.0.1:18090` for the URL.
+- In this direct-login edition, leave Protect with Access off. Keep the original Host header. Verify app MFA before saving. Look for a Proxied DNS record and open the user login in a private window.
+- If you chose public administration, repeat with `admin` and `127.0.0.1:18091`. Avoid wildcards, private network routes, guest SSH ports and router forwarding.
+- After both routes exist, run this check on the MacBook. It sends anonymous requests to your two sites.
+
+```bash
+/usr/bin/python3 -I -B portal.py verify "$DOMAIN"
+```
+
+Look for `Direct HTTPS checks: OK`. Then verify [sessions and SSH revocation](verify.qmd#isolation). If an internal path or another user’s data becomes accessible, take the affected route offline and investigate through the private tunnel. To take **both** sites offline in an emergency, use `/usr/bin/python3 -I -B portal.py tunnel-off "$DOMAIN"`. Recover with `tunnel-on` and `verify`.
+
+## 3. Assign users and servers {#tenant}
+
+Use separate test identities you control before inviting anyone else. These limits are examples. Have the [user guide](user.qmd) ready.
+
+| Account | VMs | CPU | Memory | Storage | First VM |
+|---|---:|---:|---:|---:|---|
+| `user-blue` | 1 | 2 vCPU | 4 GiB | 40 GB | `vm-11` |
+| `user-green` | 1 | 1 vCPU | 2 GiB | 20 GB | `vm-12` |
+
+1. Open **Users & Quotas → Invite User** and enter a fresh ID and limits. To link existing resources, verify the IDs on the resource row and create the account there. Keep existing IDs out of new invitations.
+2. **View Only** allows the user to read resources and activity. **View and Power** adds start, restart and stop. **Self-Service** also allows creation within quota and removal with disk retention. Grant it only when needed.
+3. Check the ID and limits before issuing the invitation. The 32-character code appears once and works once within 24 hours. The console sends no email. Confirm the recipient and deliver the ID and code securely. Revoke unused invitations after a leak or expiration before issuing another.
+4. Ask the user to [enroll MFA and prepare a public key](user.qmd#join) and create their dedicated VM. If you provision it yourself, choose **Dedicated SSH** and verify the supplied public key fingerprint through a separate channel. Keep the personal `vm-10` for the operator.
+5. Compare the owner, machine ID, size and SSH mode across both views. Dedicated guests have no virtual NIC. An empty IP is normal. Check network requirements before choosing a workload.
+
+New users must sign in from the same browser within ten minutes of accepting an invitation and enroll MFA. An existing user without MFA needs a trusted private enrollment path on their own device. Keep operator SSH keys and passwords private.
+
+### Suspend access {#part-8}
+
+**Disable** blocks a registered account on its next request and prevents fresh sign-in. **Revoke Invitation** cancels an unused invitation. Releasing ownership, revoking a key and stopping a VM are separate actions. Never hand an existing user’s disk to someone else. Check the audit entry for the target, actor, time and outcome.
+
+```bash
+/usr/bin/python3 -I -B server/ops.py access-review
+```
+
+This lists dedicated guests and socket readiness. With one VM or a stopped guest, the two-user check may be `pending`. To suspend a relay in an emergency, confirm the full machine ID and user ID in View Ownership. This example affects the `vm-11` test guest and may end active SSH work.
+
+```bash
+printf 'vm-11 Machine ID: '
+read -r MACHINE
+/usr/bin/python3 -I -B server/ops.py access-suspend vm-11 --machine "$MACHINE" --user user-blue
+```
+
+After reviewing the suspension, replace `access-suspend` with `access-resume` in the same tab to permit new sessions. The user must request a new SSH command.
+
+## 4. Change resources and disks {#disk}
+
+**CPU and memory.** Record the ID and size. Shut down cleanly. Choose Change Instance Type → Review → Apply Changes → Start. Compare `nproc` and `free -h` in Ubuntu.
+
+**Boot disk.** Stop the VM and check its backup. Enter the **final size in GB** in Modify Volume. Enter 40 to grow from 20 to 40 GB. This is difficult to reverse. After boot, check both the device and filesystem with `lsblk -b` and `df -hT /`.
+
+**Data volume.** Attach only to a stopped VM after checking the volume ID, owner and machine ID. Device names can change between boots. [Verify the device](verify.qmd#volume) before using it. Stop writes, review automatic mounting and unmount the filesystem before detaching.
+
+**Deletion protection.** Enable it for important VMs. Disk retention is a separate option. Use Cancel to test the removal dialog. Verify a recoverable copy and authorization before any real removal.
+
+## 5. Monitor health and check backups {#backup}
+
+```bash
+/usr/bin/python3 -I -B server/ops.py monitor-on &&
+/usr/bin/python3 -I -B server/ops.py monitor-status --wait
+```
+
+`monitor-on` registers a five-minute sampler. `--wait` waits up to seven minutes for the next reading. Check `Recurring samples: observed` and two distinct timestamps. The job can show `state=not running` between samples. Its 288 readings cover about a day. `monitor-off` stops collection. MacBook notifications remain a separate feature.
+
+The following commands apply to a **stopped personal VM**. Check free space before making the copy. Keep the full ID in your private records.
+
+```bash
+/usr/bin/python3 -I -B server/ops.py backup vm-10 &&
+/usr/bin/python3 -I -B server/ops.py list
+```
+
+```bash
+/usr/bin/python3 -I -B server/ops.py recovery-check vm-10
+```
+
+Enter the saved `bk-` identifier at the prompt. Confirm `Offline restore: verified` and cleanup of the temporary copy. This verifies files in a staging directory. You still need a separate boot and application test. A local copy on the same Mac cannot protect you against failure of the device.
+
+### Optional external SSD {#part-11}
+
+**Hardware verification remains open.** Mount a separate encrypted APFS volume on the mini. Substitute its actual mount point below. These commands do not format the drive. Start with the destination and free-space check.
+
+```bash
+/usr/bin/python3 -I -B server/ops.py export-backup --drive "/Volumes/CloudVault" --dry-run
+```
+
+Run the next command only after confirming permission to copy user data, the device and the backup ID. This writes a real copy.
+
+```bash
+/usr/bin/python3 -I -B server/ops.py export-backup --drive "/Volumes/CloudVault" --check-restore vm-10
+```
+
+Retain the original. Record the ID, date, destination and file check results. Mark failed attempts as unverified.
+
+## 6. Restart and emergency access {#recovery}
+
+A host restart interrupts users. Schedule it when you can unlock FileVault and sign in locally. For this drill, leave only `vm-10` running and shut down other VMs cleanly.
+
+```bash
+/usr/bin/python3 -I -B server/ops.py recovery vm-10 on &&
+/usr/bin/python3 -I -B server/ops.py health
+```
+
+Confirm `running`, `ready` and `armed`. Save any work, then shut down the guest while keeping the next boot armed.
+
+```bash
+/usr/bin/python3 -I -B server/ops.py prepare-restart vm-10
+```
+
+Look for `Prepared for Mac restart`, `stopped` and `armed`. Restart the mini from the Apple menu, then sign in to the `cloudops` desktop.
+
+```bash
+/usr/bin/python3 -I -B server/ops.py check-restart vm-10 &&
+/usr/bin/python3 -I -B server/ops.py health
+```
+
+Check `Mac restart recovery: verified` and the original machine ID. Recheck [guest login](verify.qmd#guest), scheduled samples and both web routes. After eight continuous hours, run `/usr/bin/python3 -I -B server/ops.py overnight vm-10`. To disable future automatic starts, use `recovery vm-10 off`.
+
+If the admin site fails, open the [private SSH tunnel](build.qmd#tunnel) and enter `http://127.0.0.1:18081/console/login`. Offsite, first confirm the management network and `mini-01` alias work. Run `status` and `health`, then [check web errors](errors.qmd#web).
+
+## 7. Deploy an update {#part-13}
+
+Only apply reviewed changes from the same lab edition. Rebuild changes under `server/console-ui` with `bash get-started.sh ui`. For an **API update**, finish web and relay work, sign out and run `/usr/bin/python3 -I -B server/install-api.py --upgrade`. For a **CloudHost update**, stop every VM first and run `/usr/bin/python3 -I -B server/install.py --upgrade`. Update CloudHost first when both change. Retain the prior release and backups. Repeat the affected [acceptance checks](verify.qmd).
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

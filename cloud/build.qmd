@@ -1,0 +1,316 @@
+---
+title: "02. From an empty Mac mini to first boot"
+description: "Prepare the two computers, create the project files and follow each installation command through to a working Ubuntu login."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="build.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="build-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html" aria-current="page">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+::: {.route}
+**Choose one installation path.** If you ran `first` in the [quick start](quick.qmd), skip the steps that already succeeded. This guide starts with a fresh host. Keep the lab installer away from a machine that already serves users.
+:::
+
+## 1. Prepare both Macs {#tools}
+
+The mini runs the VMs. The MacBook is your workstation. Unless a step names another machine, use a local MacBook Terminal window, **tab A**. The examples omit the shell prompt. Use `whoami` and `hostname` whenever you are unsure where a command will run.
+
+Open Terminal on **each Mac** and run these checks.
+
+```bash
+whoami
+hostname
+uname -sm
+sw_vers -productVersion
+xcode-select -p
+xcrun swiftc --version
+/usr/bin/python3 --version
+df -h "$HOME"
+```
+
+- `uname -s` prints the kernel name. `-m` prints the architecture. Expect `Darwin arm64` on both. If Terminal reports `x86_64` under Rosetta, reopen it in native mode.
+- `xcode-select -p` prints the developer tool path. If it fails, run `xcode-select --install` on that Mac and finish the installer. `xcrun` locates a compiler in the selected toolchain. You need Swift 6 and an SDK with the Virtualization framework. For compiler errors on an older system, check macOS and Xcode versions first.
+- `df -h` shows space in readable units. Allow for temporary conversions on the MacBook and the base images, JDK, builds, VM disks and backups on the mini. A practical starting budget is 10 GB free on the MacBook and 50 GB free on the mini. The installer checks disk space again before creating the VM.
+
+**On the mini**, sign in as a Mac administrator. In System Settings → Users & Groups → Add User, create a standard account with the short name `cloudops`. Sign in to the desktop with that account and open Terminal there.
+
+```bash
+id -un
+printf '%s\n' "$HOME"
+sysctl -n kern.hv_support
+launchctl print "gui/$(id -u)" >/dev/null && echo 'GUI ready'
+```
+
+Expect `cloudops`, `/Users/cloudops`, `1` and `GUI ready`. `sysctl -n` prints only the value of the virtualization support flag. `$(id -u)` supplies the numeric user ID for the login session. The services use that desktop session, so an SSH session alone is insufficient. Check the sleep settings while connected to power. Lock the screen when leaving and keep the desktop session signed in.
+
+**On the MacBook**, use the [Homebrew installation instructions](https://docs.brew.sh/Installation) if needed, including the final PATH setup. Install GnuPG, QEMU and Node.js, or just check their versions if they are installed.
+
+```bash
+brew install gnupg qemu node
+gpg --version
+gpg --dump-options | grep -x -- '--assert-signer'
+qemu-img --version
+node --version
+npm --version
+```
+
+Look for `--assert-signer` in the GnuPG output. Use Node 22.12 or later. `grep -x` matches the entire line. The standalone `--` makes the next argument a search string even though it begins with a dash. The mini can complete this private setup without Homebrew.
+
+## 2. Establish SSH access to the mini {#ssh}
+
+### Verify two different fingerprints {#part-3}
+
+Enable [Remote Login](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac) under System Settings → General → Sharing on the mini. Limit access to `cloudops` and record the private address. Keep the router ports closed. Read this value directly in Terminal **on the mini**.
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+This identifies the **server**. `-l` prints a fingerprint and `-f` specifies the file. Now create a key on the **MacBook** to identify the person connecting.
+
+```bash
+mkdir -p "$HOME/.ssh" &&
+chmod 700 "$HOME/.ssh" &&
+test ! -e "$HOME/.ssh/mini-01_ed25519" &&
+test ! -e "$HOME/.ssh/mini-01_ed25519.pub" &&
+ssh-keygen -t ed25519 -a 64 -f "$HOME/.ssh/mini-01_ed25519" -C operator@mini-01
+```
+
+Choose a passphrase. `-t` selects the key type. `-a 64` sets the number of rounds used when protecting the private key with its passphrase. `-C` adds a label. Share only the `.pub` file. If a key already exists, check what it belongs to before proceeding. Keep private keys out of GitHub, web forms and messages.
+
+### Write the SSH configuration {#part-4}
+
+Run `nano "$HOME/.ssh/config"` on the MacBook. Preserve existing entries. Check for an existing alias and put the new block above any catch-all `Host *` section. Replace the example `192.0.2.10` with the mini’s actual private IP.
+
+```text
+Host mini-01
+    HostName 192.0.2.10
+    User cloudops
+    IdentityFile ~/.ssh/mini-01_ed25519
+    IdentitiesOnly yes
+    ForwardAgent no
+```
+
+Press Control+O, Enter, then Control+X. Check that the file is named `config` without a `.txt` extension.
+
+```bash
+chmod 600 "$HOME/.ssh/config"
+ssh -G mini-01 | grep -E '^(hostname|user|identityfile|identitiesonly|forwardagent) '
+```
+
+`ssh -G` prints the resolved configuration without connecting. The alias supplies the address and account. `IdentitiesOnly` restricts the identities SSH tries. `ForwardAgent no` keeps the MacBook agent private. Mode `700` lets only the owner enter and modify the directory. Mode `600` gives only the owner read and write access to the file.
+
+### Register the public key once {#part-5}
+
+Skip this block if the key already works. On first connection compare the entire fingerprint against the one shown on the mini. Only type `yes` when they match. Enter the mini’s `cloudops` login password when prompted.
+
+```bash
+ssh -o StrictHostKeyChecking=ask -o HostKeyAlgorithms=ssh-ed25519 \
+    -o PubkeyAuthentication=no mini-01 \
+    'set -e
+     umask 077
+     mkdir -p "$HOME/.ssh"
+     chmod 700 "$HOME/.ssh"
+     touch "$HOME/.ssh/authorized_keys"
+     chmod 600 "$HOME/.ssh/authorized_keys"
+     printf "\n" >> "$HOME/.ssh/authorized_keys"
+     cat >> "$HOME/.ssh/authorized_keys"' < "$HOME/.ssh/mini-01_ed25519.pub"
+```
+
+`<` feeds the public key from the MacBook to SSH. The mini executes the single-quoted commands. `>>` appends to the authorized key list. `umask 077` prevents new files from granting permissions to other users. `PubkeyAuthentication=no` applies to this initial registration. If password login is disabled, sign in to the mini desktop as `cloudops` and append that single public key line there.
+
+```bash
+ssh -o StrictHostKeyChecking=yes -o PasswordAuthentication=no \
+    -o KbdInteractiveAuthentication=no mini-01 'id -un && uname -sm && pwd'
+```
+
+Expect `cloudops`, `Darwin arm64` and `/Users/cloudops`. The prompt may now ask for the MacBook key passphrase. Strict checking requires a previously verified host key. If it changes, follow the [host key procedure](errors.qmd#ssh-errors).
+
+## 3. Write the project files {#workspace}
+
+Skip the directory creation if you [extracted the ZIP](quick.qmd#download). To build by hand, make a new workspace on the MacBook. `mkdir -p` allows existing parent directories. The second `mkdir` stops if that project already exists. `&&` runs the next command only on success.
+
+```bash
+mkdir -p "$HOME/Projects" &&
+mkdir "$HOME/Projects/mini-cloud" &&
+cd "$HOME/Projects/mini-cloud" &&
+pwd
+```
+
+Choose `get-started.sh` in the [source browser](files.qmd#recipe). Run `nano get-started.sh`, paste the entire file and save. The first line, `#!/bin/bash`, identifies the shell. Create subdirectories as needed. For example, run the following commands from the project root.
+
+```bash
+mkdir -p server/CloudHost
+nano server/CloudHost/CloudHost.swift
+```
+
+Paste the contents of `CloudHost.swift`. Repeat with the paths in the browser. You can also use the file creation command for each file or extract the archive instead. Restore binary signatures, keyring and logo using the byte-preserving command or original download. Include the root `SHA256SUMS`.
+
+```text
+~/Projects/mini-cloud/                         MacBook workspace
+├── get-started.sh   first-vm.py   portal.py
+├── README.md   SHA256SUMS
+├── examples/
+│   ├── 08-image/20261212/                     Signed list and verification key
+│   ├── 08-instance/                           Offline host fingerprint
+│   └── 09-cli/Sources/cloud/host.py           Disk and guest initialization
+└── server/
+    ├── install.py   remote.py                 Swift deployment
+    ├── install-jdk.py   install-api.py   api_remote.py
+    ├── CloudHost/                             Virtualization and control socket
+    ├── CloudAPI/                              Spring source, tests and Python tools
+    ├── console-ui/                            React code and dependency lockfile
+    ├── gateway/                               Nginx and tunnel configuration
+    └── ops.py   operations.py   backups.py    Operations and recovery
+```
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+shasum -a 256 -c SHA256SUMS &&
+bash -n get-started.sh &&
+bash get-started.sh check
+```
+
+`-a 256` selects SHA-256. `-c` compares file contents to the manifest. `bash -n` checks syntax without running the shell script. `check` verifies the mini’s home, virtualization support, GUI session and tools. Look for `Preflight: OK`. Windows line endings, automatic indentation or smart quotes change the digest.
+
+## 4. Prepare storage and the Ubuntu image {#image}
+
+```bash
+bash get-started.sh init
+```
+
+`init` refuses existing CloudData, service directories or job files. It creates private directories and the marker `.guide-install`. Look for `New inventory: OK`. Never create the marker by hand to force an installation through.
+
+```bash
+bash examples/08-image/fetch-image.sh qcow2 &&
+bash examples/08-image/convert-raw.sh
+```
+
+1. `qcow2` selects the [Ubuntu ARM64 cloud image](https://cloud-images.ubuntu.com/releases/resolute/release/) format. GPG verifies the signature and signer against the supplied keyring. The image name and SHA-256 must match the pinned build. The mini downloads it after `Ubuntu checksum list verified`.
+2. The next script transfers a copy to a temporary directory on the MacBook. `qemu-img check -f qcow2` checks its structure. `convert -p -f qcow2 -O raw` shows progress while converting it to a raw disk. [qemu-img compare](https://www.qemu.org/docs/master/tools/qemu-img.html) compares what the guest would read from the two formats.
+3. `check-raw.py` checks the partition layout. The script verifies the RAW digest, compresses the transfer and checks it again on the mini. Look for `RAW ready`. The base image is 3,758,096,384 bytes with mode `400`. VM creation expands a separate copy.
+
+```bash
+ssh mini-01 'cd "$HOME/CloudData/images/ubuntu-26.04-arm64/20261212/base" &&
+    stat -f "%N %z bytes %Sp" ubuntu-26.04-server-cloudimg-arm64.raw'
+```
+
+If the pinned build disappears, stop. Renaming a newer download would leave the signature, digest, partition layout and boot behavior unverified. See [image errors](errors.qmd#build-errors).
+
+## 5. Build the UI and virtualization service {#host}
+
+```bash
+(cd server/console-ui && npm ci && npm run build) &&
+ls -lh server/CloudAPI/src/main/resources/ui
+```
+
+The parentheses keep the directory change inside a subshell. [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) replaces `node_modules` with the dependencies specified in the lockfile. `npm run build` runs the Vite build from `package.json`. It compiles JSX for the browser and puts `dashboard.js`, `dashboard.css`, `framework.js` and other generated files in the API resources.
+
+```bash
+/usr/bin/python3 -I -B server/install.py
+```
+
+In the Python commands, `-I` isolates execution from user environment settings and import paths. `-B` suppresses `.pyc` files. `install.py` packages the selected files with an empty machine list. On the mini, `remote.py` builds the service with `swiftc` and signs it with the virtualization entitlement. A per-user LaunchAgent starts the binary. A successful socket capability check prints `CloudHost: ready`.
+
+## 6. Install the API and create an operator {#api}
+
+```bash
+/usr/bin/python3 -I -B server/install-jdk.py &&
+/usr/bin/python3 -I -B server/install-api.py
+```
+
+The JDK compiles and runs Java. The installer prepares ARM64 Temurin 25 under the mini’s user account. Look for `JDK: ready`. The API installer verifies the SHA-512 of the pinned Maven archive. Maven reads `pom.xml` to obtain libraries and build tools, runs tests and packages the app. `-B` runs in batch mode. `-C` fails on checksum errors. `-ntp` suppresses transfer progress. The installer proceeds after `verify` succeeds.
+
+```bash
+/usr/bin/python3 -I -B server/console-user.py add operator admin &&
+bash get-started.sh status
+```
+
+`add` creates an account, `operator` is the login and `admin` is its role. The names `admin` and `reader` are reserved. Enter a password of 15 to 128 characters twice. Check for `Console account: operator / ADMIN`, `CloudAPI: ready` and an empty VM list. The status step uses `install-api.py --status` and makes no deployment.
+
+### Files on the Mac mini {#part-10}
+
+```text
+/Users/cloudops/
+├── Library/
+│   ├── LaunchAgents/local.cloudvm.host.plist
+│   ├── LaunchAgents/local.cloudvm.api.plist
+│   ├── Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home/
+│   └── Application Support/
+│       ├── CloudHost/<release>/               Binary, baseline and configuration
+│       └── CloudAPI/                          Releases, accounts and history
+│           ├── console-users/
+│           └── operations/
+└── CloudData/
+    ├── .guide-install                         Lab installation marker
+    ├── images/ubuntu-26.04-arm64/20261212/base/
+    ├── run/host.sock                          Local control socket
+    ├── logs/                                  Host and API logs
+    └── instances/vm-10/                       Created in the next steps
+        ├── MachineIdentifier   efi.nvram
+        ├── instance.json   mac-address.txt
+        ├── disk.raw
+        └── seed/   seed.iso
+```
+
+The account directory contains sensitive verification and authentication data. Keep it out of Git and use the account tools to manage it. `seed.iso` supplies the user and public key at initial boot. `disk.raw` holds the guest’s data.
+
+## 7. Understand the private SSH tunnel {#tunnel}
+
+Open **MacBook tab B**. Run the command below or `bash get-started.sh tunnel`. Choose one.
+
+```bash
+ssh -N -T -S none \
+  -o StrictHostKeyChecking=yes -o ForwardAgent=no \
+  -o ExitOnForwardFailure=yes -o ConnectTimeout=8 \
+  -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  -L 127.0.0.1:18081:127.0.0.1:18080 mini-01
+```
+
+| Part | Purpose |
+|---|---|
+| `ssh` and `mini-01` | Open an encrypted connection to the verified mini. |
+| `-N` and `-T` | Skip the remote command and interactive terminal. A blank tab after authentication is normal. |
+| `-S none` | Avoid a shared SSH control socket so this tab controls the connection lifetime. |
+| `-o` | Supply an SSH option. Repeat for each setting. |
+| `StrictHostKeyChecking=yes` | Require a match with the previously verified key. |
+| `ForwardAgent=no` | Keep the SSH agent on the MacBook. |
+| `ExitOnForwardFailure=yes` | Exit if forwarding cannot be established. Check the destination API separately. |
+| `ConnectTimeout=8` | Allow eight seconds for the initial connection and handshake. |
+| `ServerAliveInterval=30` | Send a check through the encrypted channel after 30 seconds without data. |
+| `ServerAliveCountMax=3` | Close the session after three unanswered checks. Reconnect manually. |
+| `-L 127.0.0.1:18081:127.0.0.1:18080` | The first address listens only on the **MacBook**. The second points to the **mini’s** own loopback address. |
+
+The browser connects to MacBook port `18081`. SSH forwards the request to port `18080` on the mini. Compare the [ssh command options](https://man.openbsd.org/ssh.1) with [SSH configuration settings](https://man.openbsd.org/ssh_config.5). Closing tab B or pressing Control+C stops the private tunnel. The services and VMs keep running.
+
+Enter this local address in the MacBook browser. Use HTTP here only with the local tunnel.
+
+```text
+http://127.0.0.1:18081/console/login
+```
+
+Sign in as `operator`. Open account security, enter the current password and set up the authenticator. Scan the QR code, store all eight recovery codes separately, then confirm with a fresh six-digit code and sign out. Sign in again with a new code to check that the dashboard opens.
+
+## 8. Create and boot the first VM {#first-boot}
+
+In tab A, follow [key generation and creation](quick.qmd#vm). To use the GUI, leave out the last Python command and use **Create Instance** in the admin console with the regular VM option. Follow only one path.
+
+| Field | What to enter or check |
+|---|---|
+| Name and size | `vm-10`, custom, 1 vCPU, 2 GiB, 20 GB |
+| SSH | Use `pbcopy < "$HOME/.ssh/vm-10_ed25519.pub"` and paste just that public key. |
+| Review | Compare the fingerprint with `ssh-keygen -lf "$HOME/.ssh/vm-10_ed25519.pub"`. |
+| After creation | Record the stopped state, machine ID and disk size. Start the VM and check `Running` and `SSH Ready`. |
+
+`first-vm.py` checks for an empty inventory with `GET /api/v1/status` and creates a VM with `POST /api/v1/instances`. `Idempotency-Key` holds a UUID identifying a request. The script checks the name, key fingerprint, machine ID, power state and size before using a second UUID to start it. If the connection drops, look up the original UUID in activity before trying again.
+
+### Sign in to Ubuntu for the first time {#part-13}
+
+[Stop the VM, extract the fingerprint and start it again](quick.qmd#connect). The `vm-10_ed25519.pub` fingerprint identifies the user key on your MacBook. The stopped disk supplies the Ubuntu server fingerprint. Compare each with its corresponding value.
+
+In the personal VM command, `-J mini-01` selects the jump host, `-p 22` sets the SSH port and `-i` selects your private key. `HostKeyAlias` gives SSH a stable name to look up even after an IP change. `vmops@address` selects the Ubuntu account and destination. Check the server fingerprint before approving the first connection. Use strict checking on later connections. Continue with [guest verification](verify.qmd#guest).
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

@@ -1,0 +1,60 @@
+---
+title: "A personal cloud on a Mac mini"
+description: "Build Ubuntu virtual machines, allocate resources and manage SSH access from a web console."
+date: 2026-12-31
+categories: [Cloud, Virtualization, Infrastructure]
+tags: [Swift, Java, Python, React, Ubuntu]
+image: "../cloud/map.svg"
+layout: article
+toc: false
+lang: en
+page-layout: full
+css: ../cloud/book.css
+execute:
+  enabled: false
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="../project/mini-cloud.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="../cloud/mini-cloud-ko.html">한국어</a></nav>
+```
+
+```{=html}
+<div class="cloud-hero">
+  <div><span class="label">PERSONAL CLOUD　 /　 MAC MINI</span>
+  <strong>One Mac, a server for each user</strong>
+  <p>Start a VM from a MacBook and let the Mac mini run it. Each user sees their own servers and connects with their own SSH key.</p>
+  <a href="../cloud/quick.html">Create your first VM →</a><a class="record-link" href="../cloud/history.html">Read the build log</a></div>
+  <img src="../cloud/map.svg" style="width:100%;max-height:275px" alt="Mac mini hosting two Ubuntu VMs with different CPU allocations"/>
+</div>
+<div class="guide-grid">
+<a class="guide-card" href="../cloud/architecture.html"><span class="eyebrow">01　ARCHITECTURE</span><strong>What happens when you click Create?</strong><span class="desc">Follow a request through React, Java, Python and Swift to see how the Mac starts a guest.</span><span class="arrow">Explore the architecture →</span></a>
+<a class="guide-card" href="../cloud/build.html"><span class="eyebrow">02　BUILD</span><strong>Start from an empty directory</strong><span class="desc">Prepare both Macs, write each file, convert the Ubuntu image and boot the first VM. Learn what each command and option does.</span><span class="arrow">Build step by step →</span></a>
+<a class="guide-card" href="../cloud/operator.html"><span class="eyebrow">03　OPERATIONS</span><strong>Run the service</strong><span class="desc">Set up HTTPS, invite users, set quotas and plan for outages, backups and access revocation.</span><span class="arrow">Open the operator guide →</span></a>
+<a class="guide-card" href="../cloud/user.html"><span class="eyebrow">04　USER GUIDE</span><strong>Connect to your server</strong><span class="desc">Accept an invitation, set up a second factor, register an SSH key and save a file from macOS or Windows.</span><span class="arrow">Open the user guide →</span></a>
+</div>
+```
+
+::: {.route}
+**Build log**　[From the first VM to the final checks](../cloud/history.qmd) covers the two-minute boot delay, an unexpected shutdown and the results of the two-user isolation tests.
+:::
+
+## Pick your next task {#part-1}
+
+| Goal | Go to |
+|---|---|
+| I already have the tools. Give me the commands. | [Quick start and source ZIP](../cloud/quick.qmd) |
+| I want to write each file myself. | [Source browser with save paths](../cloud/files.qmd) |
+| The server is up. How can I tell if it works? | [Test checklist and expected results](../cloud/verify.qmd) |
+| A command stopped or an error appeared. | [Find the symptom](../cloud/errors.qmd) |
+
+::: {.route}
+**First time here?** Start with [the two Macs](../cloud/architecture.qmd#computers), then [configure SSH](../cloud/build.qmd#ssh), [create the files](../cloud/build.qmd#workspace) and [test the installation](../cloud/verify.qmd). The quick start and the walkthrough cover the same installation. Run it once.
+:::
+
+## Scope and test coverage {#part-2}
+
+The lab uses an Apple silicon Mac mini and an Apple silicon MacBook. The private console and the first VM work without a domain. For public HTTPS, use a domain you control.
+
+The guide covers CloudAPI 0.40.0 and Ubuntu Server 26.04 ARM64. We tested concurrent VMs, restarts, isolation, HTTPS on both portals, SSH revocation and local restore checks on the original hardware.
+
+The downloadable edition starts with an empty inventory. The original prototype relied on two existing VMs. See [what we tested](../cloud/verify.qmd#scope) before you start. Opening or rendering these pages runs no server commands.

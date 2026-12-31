@@ -1,0 +1,134 @@
+---
+title: "Quick start for your first Ubuntu VM"
+description: "Install the management console on a fresh Mac mini and start one personal server from your MacBook."
+resources:
+  - mini-cloud.zip
+  - mini-cloud.zip.sha256
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="quick.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="quick-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html" aria-current="page">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+::: {.route}
+**Goal**　Run CloudHost and CloudAPI on the mini. Confirm that `vm-10` reaches `Running` and `SSH Ready`. This creates a personal VM. Use the [dedicated guest workflow](operator.qmd#tenant) for someone else.
+:::
+
+## Prerequisites {#requirements}
+
+Use a fresh Mac mini and a MacBook. On both machines, `uname -sm` should report `Darwin arm64` and `xcode-select -p` should print a valid path. Keep the standard `cloudops` user signed in to the Mac mini desktop. Keep this kit away from existing installations.
+
+On the MacBook, `ssh mini-01 'whoami'` must return `cloudops`. On first setup, [configure SSH and verify the host key](build.qmd#ssh) first. Resolve any host key warning before proceeding.
+
+[Prepare Homebrew](build.qmd#tools) on the MacBook. Install any missing tools below. The mini will download Ubuntu, a JDK, Maven and its dependencies. Allow room on the MacBook for image conversion too.
+
+```bash
+brew install gnupg qemu node
+```
+
+## 1. Get the source files {#download}
+
+[Download the lab ZIP](mini-cloud.zip){.btn .btn-primary download="mini-cloud.zip"}　[Checksum file](mini-cloud.zip.sha256){download="mini-cloud.zip.sha256"}　[Browse the source](files.qmd)
+
+Save both files in Downloads with their original names. If your browser extracts ZIP files automatically, disable automatic opening and save the original archive. Run each block in the same MacBook tab unless instructed otherwise. Stop on errors. This block stops if the target directory already exists.
+
+```bash
+cd "$HOME/Downloads" &&
+shasum -a 256 -c mini-cloud.zip.sha256 &&
+mkdir -p "$HOME/Projects" &&
+test ! -e "$HOME/Projects/mini-cloud" &&
+test ! -L "$HOME/Projects/mini-cloud" &&
+unzip -n mini-cloud.zip -d "$HOME/Projects" &&
+cd "$HOME/Projects/mini-cloud" &&
+shasum -a 256 -c SHA256SUMS
+```
+
+Expect `mini-cloud.zip: OK` followed by `OK` for each file. These checks compare bytes with the published values. Verify the source and release separately. Stop if any check fails.
+
+## 2. Install once {#first}
+
+This creates directories, programs and login services on the mini. You can [read the installer](files.qmd#recipe) first.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+bash get-started.sh first
+```
+
+Enter the SSH key passphrase only in Terminal. When prompted for a new console password, enter a password of 15 to 128 characters twice for `operator`. The prompt hides your input. Initial downloads and compilation can take a while.
+
+| Look for | Meaning |
+|---|---|
+| `Preflight: OK` followed by `New inventory: OK` | The new host is ready for installation. |
+| `RAW ready` and `CloudHost: ready` | The disk image passed inspection and the VM service responded. |
+| `Maven SHA-512, build and API tests: OK` | The build and tests passed on the host. |
+| `Console account: operator / ADMIN` | The operator account exists. |
+| `CloudAPI: ready` and `Local console ready` | You can connect. No VMs exist yet. |
+
+If installation stops, find the last `=== step ===` in the output and follow the [resume table](errors.qmd#resume). Avoid repeating `first` because earlier steps may already have changed the host.
+
+## 3. Open the console and enroll a second factor {#login}
+
+Open a second local Terminal tab on the MacBook, **tab B**. Leave it open after running this block.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+bash get-started.sh tunnel
+```
+
+Enter this address in your browser.
+
+```text
+http://127.0.0.1:18081/console/login
+```
+
+Sign in as `operator`, open account security, enter your current password and set up an authenticator app. Scan the QR code. Save all eight recovery codes separately. Confirm enrollment with a fresh six-digit code and sign out. Sign in again to check MFA and the empty inventory before publishing any routes.
+
+## 4. Create and start a personal VM {#vm}
+
+Return to **tab A**. The block creates a key pair, sends the public key and starts an actual VM with 1 vCPU, 2 GiB of memory, a 20 GB disk and a virtual network card. Keep it for personal use. Existing key files stop the command chain.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+test ! -e "$HOME/.ssh/vm-10_ed25519" &&
+test ! -e "$HOME/.ssh/vm-10_ed25519.pub" &&
+ssh-keygen -t ed25519 -a 64 -f "$HOME/.ssh/vm-10_ed25519" -C vmops@vm-10 &&
+ssh-keygen -lf "$HOME/.ssh/vm-10_ed25519.pub" &&
+/usr/bin/python3 -I -B first-vm.py --create-and-start
+```
+
+The two request IDs should differ. Expect output like this, with spacing simplified for readability.
+
+```text
+Create request: <creation UUID>
+Created vm-10 vz-<machine ID>
+Start request: <start UUID>
+vm-10  running  SSH ready
+```
+
+SSH readiness still needs a login test. If the connection drops after `Create request`, check the console and activity log before sending anything else. If only the key exists, check the inventory and creation history, then run just the final Python command.
+
+## 5. Verify the server fingerprint and sign in {#connect}
+
+1. After the first boot finishes, select `vm-10` in the console and click **Stop**. Wait for `Stopped`. Ubuntu generates its host key on the first boot.
+2. In tab A run the following command. The mini downloads, verifies and temporarily builds e2fsprogs. Record the `ED25519 host fingerprint` read from the stopped disk.
+
+```bash
+bash examples/08-instance/host-fingerprint.sh vm-10
+```
+
+3. Start `vm-10` again. Once it is running with SSH ready, open **Connect**, choose the first-connection option and confirm the key filename `vm-10_ed25519`. Copy the command to tab A. Type `yes` only if the entire server fingerprint matches the value you recorded.
+4. When the prompt changes to `vmops@vm-10`, run the following commands.
+
+```bash
+whoami
+hostname
+nproc
+cloud-init status --wait --long
+```
+
+Expect `vmops`, `vm-10`, `1` and `status: done`. Type `exit` to leave Ubuntu. Continue with the [acceptance checks](verify.qmd#smoke). See [operations](operator.qmd#https) for HTTPS and invitations.
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

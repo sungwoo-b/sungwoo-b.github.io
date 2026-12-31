@@ -1,0 +1,88 @@
+---
+title: "01. How a Mac mini runs your virtual servers"
+description: "Follow a VM from the browser to its first login and see where each program runs."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="architecture.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="architecture-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html" aria-current="page">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+## Two Macs and a guest {#computers}
+
+What needs to keep running when you close your MacBook? Type `hostname` in each terminal before you change anything.
+
+| Location | Responsibilities | When you close the terminal |
+|---|---|---|
+| MacBook (workstation) | Edit source files, build the UI, deploy and open the console. | That tab’s SSH session or local tunnel closes. Installed services continue to run. |
+| Mac mini (host) | Supply CPU, memory and storage. Run the API and control VM power. | Locking the screen preserves the desktop session. Signing out or rebooting can interrupt user LaunchAgents. |
+| Ubuntu (guest) | Run programs and store files inside a VM. | `exit` closes the shell. Use **Stop** in the console to power down the guest. |
+
+::: {.route}
+**Keep these identities separate.** `mini-01` is the SSH alias and host ID. `cloudops` is the Mac mini account. `operator` signs in to the management site. `user-blue` is an example tenant. `vmops` runs commands inside Ubuntu. Give each identity its own credentials.
+:::
+
+## From Create Instance to a running guest {#flow}
+
+```{=html}
+<ol class="flow-line" aria-label="VM creation and startup">
+<li><strong>01　MacBook</strong><span>Review the name, size and public key. Submit the request.<small>React → HTTPS or the private tunnel</small></span></li>
+<li><strong>02　CloudAPI</strong><span>Check the account, permissions and quota. Log the request ID.<small>Java → creation worker</small></span></li>
+<li><strong>03　Disk</strong><span>Copy the Ubuntu image and prepare the first boot.<small>Python → registered as Stopped</small></span></li>
+<li><strong>04　CloudHost</strong><span>On a separate start request, reserve CPU and memory.<small>Swift → Virtualization.framework</small></span></li>
+<li><strong>05　Ubuntu</strong><span>Finish initialization and test an actual SSH login.<small>Running → SSH Ready → vmops</small></span></li>
+</ol>
+```
+
+1. `CreateInstance.jsx` collects the name, size and public key. The server checks the size and ownership again, even when the browser has already validated the form.
+2. The Java `CreationController` checks the request ID and input. `OperationJournal` records the request and outcome. If the response is late, look up that ID before trying again.
+3. `provision.py` checks resource limits. `host.py` verifies the base image’s SHA-256 digest and creates a separate disk and boot configuration. An ID derived from `MachineIdentifier` distinguishes a new VM from an older one with the same name.
+4. When you click **Start**, `power.py` contacts CloudHost through a local socket. Swift checks reservations and memory pressure. A VM that you successfully created might still lack the resources to start.
+5. `Running` means the guest has powered on. Ubuntu can take longer to finish initialization and allow logins. [Check the guest](verify.qmd#guest) to confirm.
+
+## Three ways in {#paths}
+
+| Purpose | Route | Who can enter |
+|---|---|---|
+| Setup or emergency access | MacBook `127.0.0.1:18081` → SSH → Mac mini `127.0.0.1:18080` | An operator with the host SSH key and a console account. The tunnel listens on the MacBook’s loopback address. |
+| User portal | `console.<your-domain>` → Cloudflare Tunnel → Nginx `18090` → CloudAPI `18080` | A tenant with a password and an authenticator app sees their resources. |
+| Admin portal | `admin.<your-domain>` → Cloudflare Tunnel → Nginx `18091` → CloudAPI `18080` | The designated administrator with a password and an authenticator app. |
+
+`127.0.0.1` always means the computer making the connection. The two public sites use HTTPS. The final HTTP hop stays on the Mac mini. Leave ports 18080, 18090 and 18091 closed on the router.
+
+### Personal and dedicated VMs {#part-4}
+
+**A personal VM** has a virtual network card and uses NAT. You can see its private IP and reach it through the mini. Giving this guest to another person may expose the office network.
+
+**A dedicated VM** has no virtual network card. SSH travels through a virtual socket (VSOCK) between the guest and host. An empty IP column is expected even with `SSH Ready`. Plan network access separately for workloads that need conventional IP connectivity.
+
+**External SSH** uses a single-use ticket valid for three minutes, followed by verification of the guest’s SSH key pair. The user then authenticates with their private key. The [build log](history.qmd#external) records how we checked that signing out closed the connection.
+
+## Why these tools? {#stack}
+
+| Layer | Choice and reason | Trade-offs |
+|---|---|---|
+| Virtualization | Swift and Apple Virtualization control ARM64 guests and devices on Apple silicon. | The host depends on macOS and its login session. Linux with KVM and QEMU would require different host controls. Here `qemu-img` converts images. |
+| Web API | Java and Spring Boot let us test HTTP, authentication and permissions together. | They require a JDK and build time. A Python API would need equivalent session, authorization and request-history tests. |
+| Host tasks | Python’s standard library handles permissions, sockets, installation and backups. Commands are easy to replay individually. | Combining everything in Swift could reduce process boundaries but would require recompiling for operational changes. |
+| Browser | React updates interactive controls. Vite packages the UI for the Java application. | Server-rendered pages could reduce the initial download. Search, dialogs and refresh behavior would need their own handling. |
+| Operator access | Local SSH and optional Tailscale keep emergency access independent of the public sites. | Self-managed WireGuard also requires routing, an endpoint and key management. |
+| Web access | Nginx separates paths. Cloudflare Tunnel handles transport. | This requires DNS and outbound connectivity. A VPS relay gives the operator control over routing along with patching and hosting costs. |
+| Sign-in | Each console has its own sessions and uses an authenticator app. | Login pages are public. The pilot added Cloudflare Access email verification, with another policy and session to maintain. |
+| Storage | RAW files and separate data volumes support file-based backups. | A separate device is necessary to survive failure of the internal disk. |
+
+### Terms you will encounter {#part-6}
+
+A **dependency** is code that a project uses. **Maven** resolves the Java dependencies in `pom.xml`, runs tests and packages a JAR. A **checksum** is a value calculated from the contents of a file. A mismatch is a reason to check the download and version. A **signature** connects a file to a signing key whose identity you should verify.
+
+A **mount** makes a filesystem available at a path such as `/mnt/data`. A **quota** limits resources an account can hold. Stopped VMs still count against a tenant’s allocation.
+
+### Further reading {#part-7}
+
+See [Apple Virtualization](https://developer.apple.com/documentation/virtualization) for the virtual devices and [cloud-init NoCloud](https://docs.cloud-init.io/en/latest/reference/datasources/nocloud.html) for the local boot configuration. Cloudflare describes [routing traffic to a published application](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/).
+
+Continue with the [quick start](quick.qmd) or [step-by-step build](build.qmd).
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

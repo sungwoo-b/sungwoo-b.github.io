@@ -1,0 +1,119 @@
+---
+title: "Troubleshoot a failed step"
+description: "Identify the last successful step, recover a lost connection and check the outcome before retrying."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="errors.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="errors-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html" aria-current="page">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+::: {.route}
+**Record the last success and first error.** Include the machine you used, the target and the request time. For a create, start or removal, look for an existing receipt first. Omit passwords, private keys, invite and recovery codes, cookies and generated SSH commands from reports.
+:::
+
+## 1. Resume an interrupted installation {#resume}
+
+After reopening Terminal, run `cd "$HOME/Projects/mini-cloud"`. A heading like `=== name ===` in `bash get-started.sh first` marks the **start** of a step. Find the last completed step, resolve any partial changes and run the failed step alone. Continue down the table one command at a time.
+
+| Step | Command | Check before continuing |
+|---|---|---|
+| 1 | `bash get-started.sh check` | `Preflight: OK`. Check the desktop session, tools and SSH. |
+| 2 | `bash get-started.sh init` | `New inventory: OK`. Stop on an existing path. Skip if already complete. |
+| 3 | `bash get-started.sh image` | `RAW ready`. Preserve any existing file that differs. |
+| 4 | `bash get-started.sh ui` | Look for `dashboard.js` and CSS. |
+| 5 | `bash get-started.sh host` | `CloudHost: ready`. Protect any existing service. |
+| 6 | `bash get-started.sh jdk` | `JDK: ready`. Check the Java path and architecture. |
+| 7 | `bash get-started.sh api` | `CloudAPI: ready`. Check status first if the switch is uncertain. |
+| 8 | `bash get-started.sh admin` | `operator / ADMIN`. If the account exists, try private sign-in first. |
+| 9 | `bash get-started.sh status` | The API status and current VM inventory appear. |
+
+`Existing path` can indicate a host that is already in use. If `init` stopped halfway through, inspect the directories and installation history. Preserve `CloudData` and the installation marker.
+
+## 2. Files, dependencies and builds {#build-errors}
+
+| Symptom | Likely cause | How to recover |
+|---|---|---|
+| `No such file or directory` | Missing tool, wrong name or working directory | Run `pwd` and `ls -la`. Look for an added `.txt` extension or a nested ZIP folder. Quote paths with spaces. |
+| `FAILED` or `Checksum mismatch` | Unexpected bytes | Check the file and build against [the same release](files.qmd) in a clean folder. Keep the reference hashes unchanged. |
+| Unknown `--assert-signer` or `BAD signature` | GPG version or signature failure | Check `command -v gpg` and the version. Distinguish a key trust notice from a failed signature. Stop on signer or signature failure. |
+| Image 404 or `Unexpected RAW digest` | The pinned build is absent or different | Check the version and signed manifest. A different build requires fresh checks of the manifest, RAW reference, partitions and first boot. |
+| `npm ci` fails | Node, lockfile or network mismatch | Check `node --version` and the `package-lock.json` hash. Keep the lockfile. Retry `ui` after correcting the cause. |
+| `Non-UTF-8 code` | The remote script may have been decoded incorrectly | Check UTF-8 source and `embedded` in `ops.py`. Run `health` with the matching release. Avoid pasting scripts together. |
+| `BUILD FAILURE` or `Tests run … Errors` | Compilation or tests stopped | Save the first `[ERROR]`, test name and line. For `NullPointer` compare expected JSON fields with the response. Keep tests enabled. Check `status` on an existing host. |
+| `No space left` or `insufficient_space` | Images, builds, copies or quotas | Compare `df -h "$HOME"` on both Macs with `storage-plan` and tenant quotas. Preserve active disks. |
+
+## 3. The portal will not open {#web}
+
+Check from the MacBook. No output from `lsof` can mean the local port is closed.
+
+```bash
+lsof -nP -iTCP:18081 -sTCP:LISTEN
+ssh -o StrictHostKeyChecking=yes -o ConnectTimeout=8 mini-01 'id -un'
+bash get-started.sh status
+/usr/bin/python3 -I -B server/ops.py health
+```
+
+`-nP` skips address and service name resolution. `-iTCP:18081` selects the port and `-sTCP:LISTEN` selects listeners. Identify the owner before stopping a process.
+
+| Symptom | First check | Next action |
+|---|---|---|
+| `ERR_CONNECTION_REFUSED` on `127.0.0.1` | Closed SSH tab or lost forward | Reopen the [tunnel](build.qmd#tunnel) in a separate tab. Expect 200 on `/console/login`. |
+| `Address already in use` | Existing tunnel or another program | Use `lsof` above. Reuse your own verified tunnel. Check its destination before entering credentials. |
+| `ERR_NAME_NOT_RESOLVED` | DNS resolution | Check `dig +short "admin.$DOMAIN"`, the exact name and proxy status. Retry when DNS resolves. |
+| Nginx 404 | Wrong host or blocked path | Start at `/` on the tenant site and look for `/tenant/login`. Admin uses `/console/login`. The other portal’s login should return 404. |
+| 401 before sign-in | Missing session | Expected for a private API. If it persists, check browser, hostname, cookies and time. |
+| 403 just after login | Stale form, permissions, enrollment or routing | Open the correct login URL in a new tab. Submit one fresh form and code. Check audit events and gateway settings if it recurs. |
+| 429 | Rate limit | Pause until the server’s retry time. |
+| 502 or disconnected tunnel | Tunnel, local Nginx or API | Test the private portal and `health` first. Check the two gateways and tunnel separately below. |
+| Resource list cannot be verified | Ownership or quota data unreadable | Check Tenant inventory in `status` and the deployed version. Avoid creating replacement accounts. |
+| Rows appear before buttons | HTML, scripts and API calls finish separately | Compare the first load with a second tab. Measure scripts and API calls separately in Network. Keep authenticated data out of shared caches. |
+
+```bash
+/usr/bin/python3 -I -B portal.py status "$DOMAIN"
+/usr/bin/python3 -I -B portal.py admin-status "$DOMAIN"
+/usr/bin/python3 -I -B portal.py tunnel-status "$DOMAIN"
+```
+
+If the domain variable is empty, [set it first](operator.qmd#https). For a single failing site, check its own gateway and port. After recovery run `portal.py verify` again to check anonymous access.
+
+## 4. SSH fails or disconnects {#ssh-errors}
+
+| Message | How to respond |
+|---|---|
+| `No … host key is known` | You may be using strict reconnect settings on first contact. Use the first-connection procedure. Operators compare the stopped VM’s extracted fingerprint. Tenants compare the portal fingerprint. |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | Stop. Check the machine ID, recreation history and independently trusted fingerprint. Keep the stored key and host verification intact until resolved. |
+| `Permission denied (publickey)` | Run `ssh-keygen -lf` on the device’s public key. Compare the account, primary or added key and private filename. |
+| `command not found: cloudflared` and `UNKNOWN port 65535` | Run a newly issued command in the tab where the version worked. If you left the shell, [prepare the client](user.qmd#ssh) again. Keep router port 65535 closed. |
+| `Connection timed out during banner exchange` | Identify whether the host or guest stopped responding. Check passphrase prompts, session expiry and guest boot, then rerun the check alone. |
+| `Broken pipe` or remote close | Compare logout, relay expiry and reboot times with the audit log. For an unexpected closure check network and health before reconnecting. |
+| Disabled `Connect` | Check power, boot, permission, ownership, key service and relay suspension. `access-review` opens no connection to the guest. |
+| `key_conflict` | Check for reuse on another server. Make a fresh pair for this VM and register only the public half. |
+
+## 5. Boot and storage {#boot}
+
+If you see `System is booting up`, wait for login to become available. Run these checks inside Ubuntu.
+
+```bash
+systemd-analyze time
+systemd-analyze --no-pager blame | head -15
+systemd-analyze --no-pager critical-chain systemd-user-sessions.service
+systemctl --failed --no-pager
+cloud-init status --long
+findmnt -no SOURCE,FSTYPE,OPTIONS /
+```
+
+1. If `systemd-networkd-wait-online` takes two minutes, see the [boot investigation](history.qmd). On a dedicated VM check the boot rule and `cloud-ssh.socket`. On a networked guest check DHCP and the NIC. Leave the login lock file alone.
+2. `System clock synchronized: no` leaves synchronization unconfirmed even with a plausible clock. Compare UTC on the guest and host. For authenticator issues, check the phone and the mini that validates the code.
+3. For a `ro` root or ext4 errors, stop writing and rebooting. Preserve the state. Avoid forced repairs on mounted root disks. An `unavailable` journal means the result is unknown.
+4. If the device grew but `df` still shows the old size, inspect the disk, partition and filesystem separately. Never format a disk containing files you need.
+
+## 6. A request lost its connection {#part-6}
+
+After creating, starting, resizing or removing a VM, check the **request ID and current inventory**. A `409 Conflict` can follow a change in name, key, quota or target state. On `503` or `check_status_before_retry`, query the result first. Avoid repeating a completed operation with a new ID. If still uncertain, compare name and machine ID with audit events.
+
+For `Overnight check: incomplete` look for gaps or a reboot during the eight hours. Confirm two distinct samples with `monitor-status --wait` and collect a continuous window. For an incomplete offline restore, keep the original and receipt. Check space, backup ID and required files. Record success only after meeting the [test criteria](verify.qmd).
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

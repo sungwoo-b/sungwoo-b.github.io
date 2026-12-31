@@ -1,0 +1,196 @@
+---
+title: "Test the installation"
+description: "Record 12 checks and compare the expected results with the behavior on your own machines."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="verify.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="verify-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html" aria-current="page">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+::: {.route}
+**For a personal lab**, start with sections 1 to 3. **For a tenant service**, add sections 4 to 6. Schedule disk changes and reboots separately. Keep destructive tests away from working accounts. Save results separately from the [original test record](history.qmd).
+:::
+
+```{=html}
+<div class="lab" id="results">
+<header><strong>My test record</strong><span id="tally" role="status">0 / 12</span></header>
+<progress max="12" value="0" aria-label="Completed checks"></progress>
+<p>This tab remembers checks across languages when browser storage is available. Clear them before a new test or save a text copy before closing the tab. No results are sent to a server.</p>
+<label><input type="checkbox"><span>Preflight and base image verification</span></label>
+<label><input type="checkbox"><span>Host and API readiness, authentication responses</span></label>
+<label><input type="checkbox"><span>Portal MFA enrollment and a fresh login</span></label>
+<label><input type="checkbox"><span>Ubuntu fingerprint, identity, size and boot</span></label>
+<label><input type="checkbox"><span>Machine ID and file persistence after restart</span></label>
+<label><input type="checkbox"><span>Public HTTPS, anonymous denial and cache behavior</span></label>
+<label><input type="checkbox"><span>Two tenants with isolated lists, details and quotas</span></label>
+<label><input type="checkbox"><span>Independent admin and tenant logout in both directions</span></label>
+<label><input type="checkbox"><span>Remote SSH and relay revocation</span></label>
+<label><input type="checkbox"><span>Cancellation, deletion protection and audit records</span></label>
+<label><input type="checkbox"><span>Data disk, file persistence and a temporary restore</span></label>
+<label><input type="checkbox"><span>Monitoring schedule, host restart and emergency access</span></label>
+<header style="margin-top:1em"><button type="button" id="export-checks">Save checklist</button><button type="button" id="reset-checks">Clear checks</button></header>
+</div>
+<script>
+(()=>{
+const form=document.getElementById('results'), checks=[...form.querySelectorAll('input')];
+const key='mini-cloud:checklist:v1';
+function restore(){
+ try{
+  const saved=sessionStorage.getItem(key);
+  if(saved && saved.length===checks.length && /^[01]+$/.test(saved)){
+   checks.forEach((c,i)=>{c.checked=saved[i]==='1'});
+  }
+ }catch{}
+ status();
+}
+function status(){
+ try{sessionStorage.setItem(key,checks.map(c=>Number(c.checked)).join(''))}catch{}
+ const done=checks.filter(c=>c.checked).length;
+ form.querySelector('progress').value=done;
+ document.getElementById('tally').textContent=done+' / '+checks.length+' checked';
+}
+form.addEventListener('change',status);
+document.getElementById('reset-checks').onclick=()=>{checks.forEach(c=>c.checked=false);status()};
+document.getElementById('export-checks').onclick=()=>{
+ const lines=['Mac mini cloud checks '+new Date().toISOString(),...checks.map(c=>(c.checked?'[checked] ':'[unrecorded] ')+c.parentNode.textContent),'','Version / Target alias / Failed step / Expected / Observed / Action / Retest time'];
+ const link=document.createElement('a');link.download='mini-cloud-checks.txt';
+ const u=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}));
+ link.href=u;link.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
+};
+restore();
+window.addEventListener("pageshow",e=>{if(e.persisted)restore()});
+})();
+</script>
+```
+
+## 1. Check a new installation {#smoke}
+
+Run this in tab A on the MacBook. Keep the [tunnel](build.qmd#tunnel) open in tab B for the last two lines. Check the private login page first.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+bash get-started.sh status &&
+/usr/bin/python3 -I -B server/ops.py health
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/console/login
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/api/v1/status
+```
+
+`curl -sS` hides progress while showing errors. `-o /dev/null` discards the body. `-w` prints the status code. Leave out browser credentials.
+
+| Expected | What it verifies | If different |
+|---|---|---|
+| `Preflight: OK`, `RAW ready` | Tools and source image | [Check the build and image](errors.qmd#build-errors). |
+| `CloudHost: ready`, `CloudAPI: ready`, `Health: OK` | Host control and web API | Check desktop login, `status` and recent logs. |
+| `401 without credentials / 200 with reader` | Read access requires credentials | Suspend publication if an anonymous request succeeds. |
+| `403 with reader / 200 with admin` | Administrative permissions | Identify which request received 403. |
+| First curl 200, second 401 | Public sign-in form and protected status | For two 000 results [check the tunnel](errors.qmd#web). |
+| Authenticator prompt on admin sign-in | Password and fresh code lead to the dashboard | Check for reuse of the enrollment code. |
+
+An empty inventory is normal on first installation. Record disk size, projected free space, key fingerprint and specifications before you create a guest. If needed, [create a VM and verify its fingerprint](quick.qmd#vm).
+
+## 2. Inspect Ubuntu {#guest}
+
+Run in the **guest shell**. The examples use `vm-10` for a personal VM and `vm-11` or `vm-12` for dedicated VMs.
+
+```bash
+whoami
+hostname
+nproc
+free -h
+lsblk -b -o NAME,SIZE,TYPE,FSTYPE,LABEL,RO,MOUNTPOINTS
+findmnt -no SOURCE,FSTYPE,OPTIONS /
+cloud-init status --wait --long
+systemd-analyze time
+systemctl --failed --no-pager
+ip -br link
+date -u
+timedatectl status
+```
+
+| Check | Passing example | If different |
+|---|---|---|
+| User and host | `vmops` and the intended name | A laptop name means you are still local. Exit immediately if you reached another VM. |
+| CPU and RAM | `1` and around 1.9 GiB | Read the total column in `free -h`. Available memory varies. |
+| Block devices | A 20 GB `vda` is about 20,000,000,000 bytes. Root is ext4 with `rw`. | A `vdb` marked `iso9660 CIDATA` is the seed disk. Leave it intact. |
+| First boot | `status: done` and empty errors | If `--wait` takes too long, check `cloud-init status --long` in a second session. |
+| Boot and clock | No failed units, correct UTC | Separate [network waits and clock issues](errors.qmd#boot). Timings vary. |
+| Network | Personal VM has a private IP. Dedicated VM shows only `lo`. | Pause assignment if a dedicated VM has an unexpected NIC. |
+
+On dedicated guests only, expect `active` from the first command and check that the wait service did not delay boot with the second. Keep normal network waits on networked guests.
+
+```bash
+systemctl is-active cloud-ssh.socket
+systemd-analyze --no-pager blame | head -12
+```
+
+## 3. Restart a VM and check its neighbor {#power}
+
+1. Record `cat /proc/sys/kernel/random/boot_id` in Ubuntu. Record the **machine ID** separately in the admin console. Save the [sample file](user.qmd#persist) timestamp and hash.
+2. Restart the guest once. Expect the SSH connection to end. Allow time for the request to finish.
+3. Reconnect when both `Running` and `SSH Ready` appear. The boot ID should change while the machine ID and file hash stay the same. Look for one request ID in Recent Activity. `Starting` records the initial result.
+4. With two test VMs running, record `echo "$$"` and the boot ID in an open shell on the second guest. Stop only the first. The second shell should still run commands with the same PID and boot ID. Only the first VM’s running allocation should return to the pool.
+
+## 4. Check the public routes and tenant boundaries {#isolation}
+
+After [connecting both hosts](operator.qmd#https), set `DOMAIN` to your real domain on the MacBook. Run `/usr/bin/python3 -I -B portal.py verify "$DOMAIN"`.
+
+| Request | Expected result |
+|---|---|
+| HTTP root | 301 to HTTPS on the same hostname |
+| Correct login path on each portal | 200, `Cache-Control` includes `no-store`, `CF-Cache-Status` is `DYNAMIC` or `BYPASS` |
+| Anonymous `/tenant/api/v1/me` and `/console/api/v1/status` on their respective hosts | 401 on each |
+| `/console/login` on the tenant site and `/tenant/login` on the admin site | 404 on both |
+| Plain GET and ticketless WebSocket upgrade on `/tenant/ssh` | GET 404, upgrade without a valid ticket 403 |
+
+After login, compare two resource responses under Developer Tools → Network. Suspend public access immediately if you see `HIT` or another user’s data. Keep cookies, request bodies and connection commands private.
+
+### Sign out in both directions in one browser {#part-5}
+
+1. In separate tabs of the same profile open the admin account and `user-blue`. The administrator sees the full list. Blue sees only `vm-11`.
+2. Sign out of the tenant tab. Refresh the admin tab. Admin stays signed in and a fresh tenant API request returns 401.
+3. Sign in as `user-green`. Only `vm-12` should appear. Sign out of admin and refresh Green’s tab. Green should still see only `vm-12`.
+4. Using two operator-owned test accounts, compare detail responses. Substitute each full machine ID recorded in the admin console into `/tenant/api/v1/me/instances/<machine-id>`. Expect JSON and 200 for the owner and 404 with `not_found` for the other account. Reverse the roles. Stop if another tenant’s name, size or key appears.
+5. At `1 / 1` verify that creation is limited. Stop the VM and check that it still consumes one slot. Quota usage and running totals measure different things.
+
+### Revoke SSH and disable an account {#part-6}
+
+1. Check `whoami` and `hostname` over [tenant SSH](user.qmd#ssh). Save your work and sign out of the tenant portal. Look for the local prompt and compare the disconnect time with the audit log.
+2. If you added a device to a test account, verify access from it first. Revoke only that additional key. It should disappear from the list and fail on a new connection. Confirm the primary key still works.
+3. Disable a separate empty test account that you control. Refresh its open session. It should return to login and reject a new sign-in. To restore access, enable the same ID and sign in again.
+
+## 5. Deletion protection, cancellation and audit {#audit}
+
+Turn on protection for a stopped test VM and confirm that deletion is disabled. On a separate **unprotected lab VM**, open the removal preview, read the ID, owner and disk retention terms, then choose **Cancel**. Leave final removal unconfirmed. Refresh and compare the VM, disk and power state. Check the cancellation in tenant activity.
+
+Invite an unused test ID and revoke the invitation. The admin log should show two successful events for the same target. Stop sharing logs if a raw invitation or password appears. Select **My Activity Only** and check each actor.
+
+## 6. Data and recovery {#volume}
+
+Compare these read-only checks in Ubuntu before and after attaching a disk.
+
+```bash
+lsblk -b -o NAME,SIZE,SERIAL,RO,FSTYPE,LABEL,UUID,MOUNTPOINTS
+findmnt /mnt/data01
+df -hT /
+```
+
+1. **New disk.** Match its serial to the volume ID. A 10 GB example should show 10,000,000,000 bytes. `RO=0` only indicates that writes are possible. Confirm ownership and contents before formatting even if FSTYPE is blank. An unmounted disk may have no `findmnt` result.
+2. **Existing disk.** Record the UUID, actual mount point and sample file hash. Unmount cleanly, stop the VM, detach, reattach and compare UUID and hash after mounting. With automatic mounting configured, recheck `findmnt` and the hash after reboot. Writing to an unmounted path may put files on the root disk.
+3. **Restore.** Use a [temporary restore by backup ID](operator.qmd#backup). Verify the files and removal of the temporary copy. No guest should start or receive new access.
+4. **Emergency access.** Confirm private sign-in over a separate tunnel before interrupting an external page. After a [planned restart](operator.qmd#recovery), confirm a different boot session, startup of only the intended VM, HTTPS access and a fresh health sample. Avoid forced shutdown on a working host.
+
+## What has already been tested? {#scope}
+
+| Scope | Evidence |
+|---|---|
+| Original host | The [build log](history.qmd) documents the original machines and releases. The test VMs and users have since been retired. |
+| Fresh-install kit | Archive extraction, hashes, shell syntax, Python parsing, Swift compilation, local UI build, Ubuntu checksum manifest signature and bundle contents were checked. |
+| Simulations | Temporary folders and small disks covered permissions and installation markers, rejection of existing VMs, reserved names and duplicate keys, creation of both guest types and reuse of one request. The first-VM API and SSH transport were simulated. |
+| Still to verify on hardware | A complete install on two clean Macs, a restore from a physical SSD and external SSH from Windows. Reading these checks alone cannot establish readiness. |
+
+Record time, version, target alias, prerequisites, action, expectation, observation, corrective action and retest time. Omit personal identifiers and tickets from public records.
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

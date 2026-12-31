@@ -1,0 +1,153 @@
+---
+title: "04. Your first Ubuntu server"
+description: "Accept an invitation, make a key pair, connect from a personal computer and check that your files survive a restart."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="user.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="user-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html" aria-current="page">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+::: {.route}
+**Before you start**　Get the tenant portal address, your ID and a one-time invitation code from the operator. Have an authenticator app and your own computer ready. This example uses `user-blue` and `vm-11`. The operator keeps the Mac mini account and tunnel token private.
+:::
+
+## 1. Accept the invitation {#join}
+
+1. Open the HTTPS address supplied by the operator. It should look like `https://console.example.org/tenant/login`. Check the actual hostname and stop if the browser warns about the certificate.
+2. Choose **Accept Invitation**. Enter the ID, 32-character invitation code and a password you choose. Each code works once within 24 hours. Request a fresh invitation if yours expires.
+3. Sign in with the new password **in the same browser within ten minutes**. You may see only the enrollment screen. Scan its QR code with your authenticator app and check the account label.
+4. Store the eight recovery codes separately in a safe place. Enter the current six-digit code, confirm enrollment and sign out. Sign back in with a fresh code. Mark each recovery code as used when you redeem it.
+5. Check **My Resources**. If a VM is already assigned, check its name and size first. `0 / 1` leaves one instance slot free. At `1 / 1` the slot is taken even when the VM is stopped.
+
+Keep the password, enrollment QR code, recovery codes and private keys to yourself. If you already enrolled a device, identify which login step failed before attempting to enroll again.
+
+## 2. Generate keys on your computer {#keys}
+
+SSH uses a key pair. Register the file ending in `.pub`. Keep the private file without that extension on this device. Generate a fresh pair for each computer.
+
+### macOS Terminal {#part-3}
+
+```bash
+ssh -V
+mkdir -p "$HOME/.ssh" &&
+chmod 700 "$HOME/.ssh" &&
+test ! -e "$HOME/.ssh/vm-11_ed25519" &&
+test ! -e "$HOME/.ssh/vm-11_ed25519.pub" &&
+ssh-keygen -t ed25519 -a 64 -f "$HOME/.ssh/vm-11_ed25519" -C laptop-vm-11 &&
+ssh-keygen -lf "$HOME/.ssh/vm-11_ed25519.pub"
+```
+
+Choose a passphrase and record the fingerprint. In the file picker, press `Command+Shift+G` and enter `~/.ssh` to reach the hidden folder. To paste the public key as text, use `pbcopy < "$HOME/.ssh/vm-11_ed25519.pub"`.
+
+### Windows PowerShell {#part-4}
+
+Check for the [Windows OpenSSH client](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement). If `Get-Command` fails, install **OpenSSH Client** under Optional Features, then open a new PowerShell window.
+
+```powershell
+Get-Command ssh, ssh-keygen -ErrorAction Stop
+$dir = Join-Path $HOME ".ssh"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$key = Join-Path $dir "vm-11_win_ed25519"
+if ((Test-Path $key) -or (Test-Path "$key.pub")) { throw "Key already exists" }
+ssh-keygen -t ed25519 -a 64 -f $key -C win-vm-11
+if ($LASTEXITCODE -ne 0) { throw "Key creation failed" }
+ssh-keygen -lf "$key.pub"
+Get-Content -LiteralPath "$key.pub" | Set-Clipboard
+```
+
+`Join-Path` builds a path below your home folder. `Test-Path` stops the script if it would overwrite a key. Only the public line goes to `Set-Clipboard`. Enable **View → File name extensions** in Explorer so you can see `.pub`. See the [hardware test record](history.qmd#external) for Windows coverage.
+
+## 3. Create a VM or connect a second device {#create}
+
+### Create a VM {#part-6}
+
+With self-service access, open **My Resources → Create Instance**. Select `vm-11`, 1 vCPU, 2 GiB of RAM and a 20 GB disk if your quota permits. Choose your new public key as the primary key. Compare the full SHA256 **user key fingerprint** on the review screen with the one you recorded.
+
+Click **Create** once and save the request ID. Check that your VM appears as stopped with the right size and remaining quota. If an error appears, check Recent Activity for that request before retrying. Select **Start** and wait for Running and SSH Ready. A dedicated guest can work without an IP address.
+
+### Add a device to an existing VM {#part-7}
+
+With self-service access, open **My Resources → your VM → SSH Keys → Add Public Key**. The VM must be running and the key service must respond.
+
+1. Use a label such as `windows-home`. Start with a lowercase letter and use up to 31 lowercase letters, digits or hyphens. The name `primary` is reserved.
+2. Select the second computer’s `.pub` file. Check the VM and fingerprint, then confirm with your own portal password.
+3. You can have up to eight additional keys. The primary key stays in place. If you lose a device, check its fingerprint before revoking its key. Verify that the connection ends. A revoked key cannot be added again.
+
+## 4. Connect over SSH from outside the network {#ssh}
+
+Prepare the client on **your computer**. The dedicated VM has no conventional IP address. The portal uses [SSH over cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/ssh/ssh-cloudflared-authentication/) for transport and checks your web session and a one-time ticket. Tenants can connect without Tailscale.
+
+### Prepare one terminal tab {#part-9}
+
+```bash
+ssh -V
+cloudflared --version
+```
+
+If both versions appear, continue to the next step. On a MacBook with the lab files, this command downloads the pinned client, checks its hash and opens a temporary shell.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+/usr/bin/python3 -I -B server/ssh-client.py --download
+```
+
+When the prompt changes to `tenant-ssh %`, run `cloudflared --version` **in that tab**. You are still on the MacBook. Another tab will lack the temporary path. For a permanent Mac installation, use `brew install cloudflared`. On Windows, get the matching client from [Cloudflare downloads](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/) and check `Get-Command cloudflared` and `cloudflared --version` in PowerShell. Leave tunnel service registration to the operator.
+
+### Request a connection {#part-10}
+
+1. Open **Connect** on the running VM in the HTTPS tenant portal. Record the VM name and the **server fingerprint**.
+2. Enter only the private key filename, such as `vm-11_ed25519` on macOS or `vm-11_win_ed25519` on Windows. Omit the directory and `.pub`.
+3. Generate and copy the SSH command. Run it once in the prepared terminal within three minutes. The command contains a ticket. Keep it out of screenshots and documents. Generating another command for this VM in the same session invalidates the previous unused ticket.
+4. Enter `yes` only if the complete ED25519 host fingerprint matches the portal. Stop if it differs. Enter your key passphrase in the terminal if prompted.
+5. Check where your shell is running.
+
+```bash
+whoami
+hostname
+```
+
+| Two output lines | Meaning |
+|---|---|
+| Local username and computer name | You are still on your computer. Run the long command from the portal. |
+| `vmops` and `vm-11` | You have reached the intended Ubuntu guest. |
+| `vmops` and a different hostname | Stop, type `exit` and check the selected VM and key. |
+
+### Read the generated command {#part-11}
+
+| Option | Purpose |
+|---|---|
+| `-F none`, `-S none` | Avoid local SSH configuration and shared connections. |
+| `IdentityAgent=none`, `IdentitiesOnly=yes`, `-i` | Offer the specified identity. |
+| `ProxyCommand` | Send the SSH stream through cloudflared to `/tenant/ssh` on the tenant site. |
+| `HostKeyAlias`, `StrictHostKeyChecking=ask` | Track host keys by machine ID and prompt on first contact. |
+| `ForwardAgent=no`, `ClearAllForwardings=yes` | Keep the local agent private and clear port forwards. |
+| `ConnectTimeout=150`, `ServerAliveInterval=25`, `ServerAliveCountMax=3` | Limit initial connection time and check for a silent peer once connected. |
+
+## 5. Check persistence {#persist}
+
+Run this inside Ubuntu. Record the path, timestamp and checksum.
+
+```bash
+sample=$(mktemp "$HOME/cloud-check.XXXXXXXX") &&
+date -u > "$sample" &&
+cat "$sample" &&
+sha256sum "$sample"
+```
+
+`mktemp` chooses a unique name on your boot disk. Type `exit`. On your own lab VM, check that nobody else is working, stop it and start it again. Reconnect with a new command and paste the saved path at the prompt.
+
+```bash
+printf 'Saved file path: '
+read -r sample
+cat -- "$sample"
+sha256sum -- "$sample"
+```
+
+The timestamp and checksum should match. `exit` ends your shell. To stop the VM, use the console separately. With the temporary client, type `exit` again at `tenant-ssh %` to clean up.
+
+**The relay lasts up to 20 minutes.** Web logout or session expiry can end it earlier. Terminal activity alone does not renew the web session. Plan how to save and resume long jobs. See [connection problems](errors.qmd#ssh-errors) if you lose the shell.
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

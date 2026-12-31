@@ -1,0 +1,139 @@
+---
+title: "Building and testing a Mac mini cloud"
+description: "A record of two Ubuntu guests, a two-minute login delay, recovery after a reboot and the final tenant tests."
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="history.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="history-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html" aria-current="page">Build log</a></nav>
+```
+
+::: {.route}
+**Last observed state**　The administrator could sign in. The dashboard showed zero VMs and zero tenant accounts after the two-server isolation tests and cleanup. For a new build, start a [fresh test record](verify.qmd).
+:::
+
+This account follows the project checklist, terminal output and observations from the operator’s browser. Short VM names remain for clarity. A and B stand for the test users. The record omits real domains, addresses, machine IDs, fingerprints, request IDs and credentials. All measurements refer to this particular host.
+
+## 1. Would a file survive a stop? {#part-1}
+
+We first forwarded the web console through SSH from a MacBook to the Mac mini. Once it worked on the local network, we connected the laptop to a phone hotspot. The same operator account and host were reachable through the private network. The local console also opened. Closing Terminal explained a later connection refusal. The [port forward](build.qmd#tunnel) lasts as long as its SSH process.
+
+| Change | Comparison | Observation |
+|---|---|---|
+| Created `vm-04` | Selected 1 vCPU, 2 GiB and 20 GB. Compared the host fingerprint from the stopped VM with the first SSH prompt. | `vmops`, `vm-04`, one CPU, about 1.9 GiB of memory and an 18.6 GiB disk |
+| Stopped and started | Saved a timestamp to a file and reconnected. | Timestamp and hostname survived. |
+| Restarted | Compared boot ID, machine ID and the file before and after. | Only the boot ID changed. One request ID appeared in activity, with `Starting` as the initial result. |
+| Ran two guests | Checked both IPs and SSH sessions, then stopped only `vm-04`. | The shell PID on `vm-02` stayed the same. The host released only the stopped guest’s CPU and RAM allocation. |
+
+We briefly changed the display name and then restored it. The SSH alias stayed the same. The resource panel let us compare host utilization with reservations for VMs.
+
+## 2. Changing size and testing two kinds of storage {#part-2}
+
+We stopped `vm-04`, selected Small and checked CPU and memory after boot. We then expanded its boot disk from 20 GB to 40 GB. The file still held the original date. These are the relevant columns from `lsblk`.
+
+```text
+NAME      SIZE  FSTYPE   LABEL             MOUNTPOINT
+vda      37.3G
+├─vda1   36.3G  ext4     cloudimg-rootfs   /
+├─vda13   923M  ext4     BOOT              /boot
+└─vda15    99M  vfat     UEFI              /boot/efi
+vdb       900K  iso9660  CIDATA
+```
+
+Dividing 40,000,000,000 bytes by 1,073,741,824 gives about 37.25 GiB. The root partition `vda1` occupied the remaining space after the boot partitions.
+
+For the separate data volume, `vdc` reported 10,000,000,000 bytes. Its serial matched the volume ID. After confirming the new disk had no existing filesystem or mount, we formatted it once as ext4 and wrote a test file under `/mnt/data01`. Detaching and reattaching preserved its UUID and file contents. Mounting by UUID at boot gave the same result after restart. **Identify the actual device on each VM before working with it.**
+
+## 3. December 25, a two-minute wait to sign in {#part-3}
+
+The dedicated guest `vm-05` had no virtual network card. SSH answered on its private socket before Ubuntu allowed normal user sessions.
+
+```text
+System is booting up. Unprivileged users are not permitted to log in yet.
+Startup finished in 119ms (kernel) + 1.302s (initrd) + 2min 1.584s (userspace) = 2min 3.007s
+2min 54ms systemd-networkd-wait-online.service
+```
+
+We compared `systemd-analyze blame`, `critical-chain` and `systemctl --failed`. A guest without a network interface was waiting for the network. We skipped the wait only in the dedicated boot rules and tested first boot and restart again. This later measurement followed a host reboot.
+
+```text
+Startup finished in 138ms (kernel) + 1.300s (initrd) + 2.247s (userspace) = 3.687s
+Guest check: OK  vm-05  vmops  loopback only  SSH active  network wait skipped  0 failed units
+```
+
+Only `lo` appeared. UTC looked right, but NTP synchronization reported `no`. A correct reading alone could not confirm synchronization with an external time source.
+
+### Two interrupted deployments {#part-4}
+
+In `ConsoleTest.creationReceiptsAndOptInKeyReuseArePerOperator` a check called `asBoolean()` on a missing JSON field. Maven reported one error in 34 tests. The installer stopped before switching services. The corrected build passed. On another occasion the remote Python interpreter reported `Non-UTF-8 code` while reading Korean text. Health sampling and restore checks proceeded after a change to script transport. The [build troubleshooting guide](errors.qmd#build-errors) treats these failures separately.
+
+## 4. Host reboot and recovery {#part-5}
+
+| Test | First observation | Follow-up |
+|---|---|---|
+| Restarted the Mac with a running VM | Virtualization error at 08:39:42 UTC, new boot at 08:39:56 and CloudHost ready at 08:40:32. Recovery was `enabled` but the VM remained stopped. | We corrected how CloudHost handled restart intent and tested both paths separately. |
+| Planned reboot | Shut down the guest cleanly and armed it for the next boot. | `Mac restart recovery: verified` and `Guest check: OK` |
+| Reboot with guest running | The shutdown recorded another virtualization error. | `Live restart recovery: verified`. A new host boot session, unchanged machine ID and all other VMs stopped. |
+| Ubuntu storage | First a timeout, then an `incomplete` review because the kernel journal was unreadable. | Reused the host connection and elevated only the current boot kernel journal read. See the result below. |
+| Five-minute monitoring | A second sample arrived. An early short window included a reboot. | A later eight-hour run showed `Overnight check: passed`. The monitor retained up to 288 samples. |
+
+```text
+Root mount: ext4  read-write
+Recorded ext4 errors: 0
+Current boot storage warnings: 0
+ext4 recovery messages: none found
+Boot review: no storage warnings found
+```
+
+Automatic recovery did not erase the shutdown error. The review found zero storage warnings for that boot. Full file integrity and unattended startup after power loss remain separate questions. Planned restarts are the normal procedure.
+
+For `vm-05` and `vm-06` we copied local backups to temporary locations and verified them offline. The first run checked eight files including a 20 GB disk in 19.24 seconds. The temporary copy was removed without starting a guest or granting access. A service restore from a physical external SSD remains open.
+
+## 5. Testing the boundary between two users {#part-6}
+
+A owned `vm-05` and B owned `vm-06`. We used separate accounts and keys on the same MacBook. We also checked web sessions on a Windows PC.
+
+| Boundary | Observed result |
+|---|---|
+| Release and reassignment | Release disabled Start and Connect. Reassigning to the original owner restored access with the original key. |
+| Lists and details | Each user saw one VM. Before the direct login change, each detail request returned JSON for the owner and `not_found` for the other user in both directions. |
+| SSH | Each guest rejected the other test key with `Permission denied (publickey)` after the client offered it. Both correct keys worked. |
+| Quotas and protection | One used slot out of one blocked creation. Protection disabled deletion. A cancelled removal left a record. |
+| Account permissions | An empty tenant account received 403 for an admin request. Disabling it returned the open session to login and prevented sign-in. |
+| Invitations and audit | Creation and revocation each recorded `Succeeded` for the same target. Inviting an existing ID recorded `Conflict`. |
+| Relay revocation | A separate test reported `Relay revocation: verified`. |
+
+## 6. Public HTTPS and final access tests {#external}
+
+The first configuration asked for Cloudflare Access email verification before portal sign-in. We corrected a mismatch between the team display name and the actual team domain. We also reproduced a 403 following resubmission of an old admin login form. Version 0.36.3 changed duplicate submission and stale form handling. We checked sign-in and audit events afterward.
+
+With **CloudAPI 0.40.0** both sites switched to their own passwords and authenticator apps. Cloudflare continued to provide DNS, HTTPS and Tunnel. The [current setup](operator.qmd#https) skips the original Access enrollment.
+
+1. Both APIs returned 401 anonymously. Each site returned 404 for the opposite login path. A ticketless SSH upgrade returned 403.
+2. In one browser the administrator saw both dedicated VMs and each tenant saw just their own. Signing out of either portal left the other session active.
+3. From the MacBook, remote SSH returned `vmops` and `vm-05` for `whoami` and `hostname`. Web logout immediately closed SSH and restored the local prompt. We recorded timing and the relay test because `Broken pipe` alone cannot prove revocation.
+4. Interrupting the admin route produced an external 502. We verified tenant access and emergency access before restoring the admin route.
+5. Nginx once returned 404 for `/tenant/` on Windows. Starting at the site root worked. We verified tenant sign-in and separate device sessions. The original 404 remains unexplained.
+
+## 7. December 31, retiring the test data {#part-8}
+
+We read the inventory and compared machine IDs, the archive, attached volume, backups and test accounts. The scope was five stopped VMs and one archived disk. We verified the protected machine ID before removing protection in the admin console. A compatibility update allowed the service to start with an empty inventory. **This was a one-time cleanup.**
+
+```text
+Pilot retirement: OK  0 VMs  0 archives  0 tenants  0 volumes  0 backups
+```
+
+The administrator could still sign in. The instance and user lists both showed zero. The host had 12 logical CPUs, 16 GiB of memory and 410.9 GB free out of 494.3 GB. VM reservations were 0 vCPU and 0 GiB. The test backups were also retired.
+
+## Still to check {#part-9}
+
+1. Make an independent copy on an external SSD and recover it on separate equipment.
+2. Connect to a dedicated guest with a Windows private key and verify revocation on web logout.
+3. Recheck the darkened logo and enclosure in Samsung Internet forced dark mode.
+4. Invite real users, observe longer-term operation and [install the lab on clean hardware](verify.qmd#scope).
+
+The simulation results and the original host observations cover different environments. When repeating the build, record only completed checks on a [new checklist](verify.qmd).
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

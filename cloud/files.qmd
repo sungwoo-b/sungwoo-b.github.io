@@ -1,0 +1,116 @@
+---
+title: "All 151 files and their paths"
+description: "Search by purpose or filename, read the source and save one file at a time. Paths match the lab archive."
+resources:
+  - library.js
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="Language"><a class="lang-button active" data-lang="en" lang="en" hreflang="en" aria-current="page" href="files.html">English</a><a class="lang-button" data-lang="ko" lang="ko" hreflang="ko" href="files-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="Cloud guide"><a href="../project/mini-cloud.html">← Project</a><a href="quick.html">Quick start</a><a href="architecture.html">Architecture</a><a href="build.html">Build</a><a href="files.html" aria-current="page">Source files</a><a href="operator.html">Operations</a><a href="user.html">User guide</a><a href="verify.html">Tests</a><a href="errors.html">Troubleshooting</a><a href="history.html">Build log</a></nav>
+```
+
+## Save the files one by one {#recipe}
+
+1. Prepare an [empty working directory](build.qmd#workspace) on the MacBook. Paths below are relative to `~/Projects/mini-cloud`.
+2. Select a file. To write it by hand, use `mkdir -p` with the parent directory, then open `nano relative/path`. Choose **Copy source**, paste it and press `Control+O`, Enter and `Control+X`. Keep UTF-8 and LF line endings.
+3. **Copy creation command** gives you a command that creates the parent directory, writes this one file and checks its SHA-256 hash. Expand and read it before pasting it into Terminal. It stops if the file exists. **Save file** uses the browser download folder. Move the downloaded file into the path shown.
+4. Use **Next** until you reach `SHA256SUMS`. For binary `.gpg` and `.png` files, use Save file or the creation command. To collect all files at once, [download the ZIP](quick.qmd#download).
+
+```{=html}
+<div class="book-files" id="reader">
+  <div class="reader-tools">
+    <label>Find a file or purpose<input id="reader-search" type="search" placeholder="recovery, CloudHost.swift, login" autocomplete="off"></label>
+    <label>File path<select id="reader-select" aria-label="Path relative to the project root"></select></label>
+    <button id="reader-prev" type="button">← Previous</button><span id="reader-count" aria-live="polite"></span><button type="button" id="reader-next">Next →</button>
+  </div>
+  <p id="reader-role"></p>
+  <strong id="reader-path" style="overflow-wrap:anywhere"></strong>
+  <p id="reader-sha" style="font-size:.83rem;overflow-wrap:anywhere"></p>
+  <div class="reader-tools">
+    <button type="button" id="reader-copy">Copy source</button>
+    <button type="button" id="reader-save">Save file</button>
+    <button type="button" id="reader-create">Copy creation command</button>
+  </div>
+  <p id="reader-msg" role="status"></p>
+  <details><summary>Inspect the file creation command</summary><pre tabindex="0"><code id="reader-command"></code></pre></details>
+  <details id="reader-paths"><summary>View all directories and 151 files</summary></details>
+  <details open><summary id="reader-caption">Source</summary><pre tabindex="0"><code id="reader-body"></code></pre></details>
+  <noscript>The file browser requires JavaScript. The quick start ZIP contains the same source.</noscript>
+</div>
+<script src="library.js" defer></script>
+```
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+shasum -a 256 -c SHA256SUMS &&
+bash get-started.sh check
+```
+
+The manifest checks the other 150 files. For each `FAILED` line, compare that file with the original. Use a separate practice folder for experiments so you can still verify the deployment copy.
+
+## Where to start reading {#part-2}
+
+| Order | Files | What to trace |
+|---|---|---|
+| 1 | `get-started.sh` → `server/install.py` → `server/remote.py` | Which sources the laptop sends and what services the mini builds |
+| 2 | `CloudHost.swift` → `ControlSocket.swift` → `Instance.swift` → `Recovery.swift` | Guest discovery, virtual hardware and restart intent |
+| 3 | `CloudApi.java` → `ConsoleSecurity.java` → `ConsoleSessions.java` | How each portal handles permissions and cookies |
+| 4 | `main.jsx` → `CreateInstance.jsx` → `create.js` → `CreationController.java` | How a click becomes a reviewed create request |
+| 5 | `provision.py` → `host.py` | Quota and disk checks, the image to clone and the guest public key |
+| 6 | `TenantSsh.jsx` → `tenantSsh.js` → `SshGateway.java` → `ssh_gateway.py` | How a single-use ticket reaches a guest socket |
+| 7 | `server/gateway/render.py` → `nginx.conf` → `cloud-api.conf` | Public paths and upstream headers |
+| 8 | `CloudApiTest.java`, `ConsoleTest.java`, `MfaTest.java`, `lifecycle.py` | Expected responses for allowed and rejected requests |
+
+## Follow a request through four files {#part-3}
+
+These excerpts help you locate the relevant functions. Use the complete files above to retain all surrounding checks.
+
+### The shell sets the order {#part-4}
+
+```bash
+for step in check init image ui host jdk api admin status; do
+  printf '\n=== %s ===\n' "$step"
+  "$step"
+done
+```
+
+`get-started.sh` calls each function by assigning its name to `step`. With `set -euo pipefail`, command failures, unset variables and pipeline failures can stop the run. The most recent heading identifies the step to inspect.
+
+### The browser identifies retries {#part-5}
+
+```js
+const headers = {'X-CSRF-TOKEN': token, 'Content-Type': 'application/json'}
+if (id) headers['Idempotency-Key'] = id
+return request(api + path, {method: 'POST', headers, body: JSON.stringify(payload)})
+```
+
+`create.js` encodes the payload as JSON and sends both a CSRF token for the session and a separate request ID. Use the ID to find the result before retrying a create operation.
+
+### The web server checks again {#part-6}
+
+```java
+if (spec.diskGB() * 1_000_000_000L > info.freeBytes()) return error(409, "insufficient_space");
+```
+
+`CreationController.java` converts decimal GB into bytes. Another user could consume the available space during review. A `409` means you should refresh and review the proposed size again.
+
+### The disk reader checks the source {#part-7}
+
+```python
+info = owned(image, stat.S_ISREG)
+if info.st_size != BASE_BYTES or stat.S_IMODE(info.st_mode) != 0o400:
+    raise ValueError("원본 RAW의 크기와 읽기 전용 권한(400)을 확인해 줘.")
+```
+
+The original Korean message asks you to check the RAW image size and read-only mode. In `host.py`, `base_digest` checks the file type, owner, size and permissions before hashing it. `0o400` uses octal notation. A writable or unexpected source stops the clone.
+
+## Files the build produces for you {#part-8}
+
+The build and provisioning steps produce `node_modules`, the UI bundle, Maven repository, JAR, Swift executable, LaunchAgent property lists, images and `seed.iso`. Register your own domains and accounts. Keep live passwords, authenticator secrets, private keys, tunnel tokens and VM disks out of the lab.
+
+The lab includes setup tools for a fresh machine. An empty baseline, a pinned image hash and an installation marker replace the dependency on two original test machine IDs. Avoid the reserved names `vm-01` and `vm-02`. Keep this kit separate from upgrades on the original host. Continue with [base image preparation](build.qmd#image).
+
+::: {.guide-footer}
+[Project home](../project/mini-cloud.qmd)　 [Test checklist](verify.qmd)　 [Troubleshooting](errors.qmd)
+:::

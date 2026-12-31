@@ -1,0 +1,134 @@
+---
+lang: ko
+toc-title: "이 문서에서"
+title: "빠른 구축으로 첫 Ubuntu 서버 만들기"
+description: "준비된 두 맥에서 소스를 풀고 관리 콘솔과 첫 개인 VM을 실행한다."
+resources:
+  - mini-cloud.zip
+  - mini-cloud.zip.sha256
+---
+
+```{=html}
+<nav class="lang-switch" aria-label="언어 선택"><a class="lang-button" data-lang="en" lang="en" hreflang="en" href="quick.html">English</a><a class="lang-button active" data-lang="ko" lang="ko" hreflang="ko" aria-current="page" href="quick-ko.html">한국어</a></nav>
+<nav class="guide-nav" aria-label="클라우드 가이드"><a href="mini-cloud-ko.html">← 첫 화면</a><a href="quick-ko.html" aria-current="page">빠른 구축</a><a href="architecture-ko.html">구조</a><a href="build-ko.html">상세 실습</a><a href="files-ko.html">전체 코드</a><a href="operator-ko.html">관리자</a><a href="user-ko.html">사용자</a><a href="verify-ko.html">검증</a><a href="errors-ko.html">오류 해결</a><a href="history-ko.html">구축 기록</a></nav>
+```
+
+::: {.route}
+**목표**　맥 미니에서 CloudHost와 CloudAPI를 실행하고, 맥북에서 `vm-10`의 `Running`과 `SSH Ready`를 확인한다. 이 코스는 개인용 VM 한 대를 만든다. 지인에게 줄 VM은 [전용 서버 만들기](operator-ko.qmd#tenant)에서 별도로 만든다.
+:::
+
+## 시작 조건 {#requirements}
+
+- 두 맥에서 `uname -sm` 결과가 `Darwin arm64`이고 `xcode-select -p`가 유효한 경로를 출력해야 한다. 맥 미니의 표준 계정 `cloudops`는 데스크톱에 로그인해 둔다. 운영 중인 장비에 덮어쓰지 않는다.
+- 맥북에서 `ssh mini-01 'whoami'`를 실행하면 `cloudops`가 나와야 한다. 처음 설정한다면 [계정 만들기와 호스트 키 확인](build-ko.qmd#ssh)부터 끝낸다. 호스트 키 경고를 무시하지 않는다.
+- 맥북에 Homebrew가 있어야 한다. 없으면 [설치 준비](build-ko.qmd#tools)를 먼저 본다. `brew install`은 도구를 다운로드하고 설치한다. 이미 있다면 생략한다. 설치 중 맥 미니는 Ubuntu 이미지, JDK, Maven과 의존성을 받는다. 맥북에도 이미지 변환을 위한 여유 공간이 필요하다.
+
+```bash
+brew install gnupg qemu node
+```
+
+## 1. 소스 내려받기 {#download}
+
+[실습 소스 ZIP](mini-cloud.zip){.btn .btn-primary download="mini-cloud.zip"}　[체크섬 파일](mini-cloud.zip.sha256){download="mini-cloud.zip.sha256"}　[압축 없이 코드 보기](files-ko.qmd)
+
+두 파일을 맥북 `다운로드` 폴더에 원래 이름으로 저장한다. 브라우저가 ZIP을 자동으로 풀면 자동 열기를 끄고 원본을 저장한다. 아래 블록은 `~/Projects/mini-cloud`가 이미 있으면 멈춘다. 명령은 **같은 탭에서 블록별로** 실행한다. 한 블록에서 오류가 나면 다음 블록으로 넘어가지 않는다.
+
+```bash
+cd "$HOME/Downloads" &&
+shasum -a 256 -c mini-cloud.zip.sha256 &&
+mkdir -p "$HOME/Projects" &&
+test ! -e "$HOME/Projects/mini-cloud" &&
+test ! -L "$HOME/Projects/mini-cloud" &&
+unzip -n mini-cloud.zip -d "$HOME/Projects" &&
+cd "$HOME/Projects/mini-cloud" &&
+shasum -a 256 -c SHA256SUMS
+```
+
+**정상**　`mini-cloud.zip: OK`와 파일별 `OK`. 체크섬은 같은 배포본의 바이트가 일치하는지 확인한다. 출처는 GitHub 저장소와 릴리스를 별도로 확인한다. 결과가 다르면 실행을 멈춘다.
+
+## 2. 최초 설치 {#first}
+
+이 명령은 맥 미니에 디렉터리, 프로그램과 로그인 시 실행되는 서비스를 만든다. 소스 파일은 [설치 순서표](files-ko.qmd#recipe)에서 먼저 확인할 수 있다.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+bash get-started.sh first
+```
+
+**화면에서 직접 할 일**　SSH 키 암호는 터미널에만 입력한다. `새 콘솔 비밀번호`가 나오면 관리자 `operator`의 비밀번호를 15~128자로 두 번 입력한다. 입력 중 화면에 문자가 표시되지 않아도 정상이다. 최초 다운로드와 컴파일에는 시간이 걸린다.
+
+| 마지막에 확인할 문구 | 의미 |
+|---|---|
+| `Preflight: OK` → `New inventory: OK` | 새 호스트 준비 완료 |
+| `RAW ready` → `CloudHost: ready` | 이미지 확인과 VM 관리 서비스 응답 |
+| `Maven SHA-512, build and API tests: OK` | 서버에서 빌드와 테스트 통과 |
+| `Console account: operator / ADMIN` | 관리자 생성 완료 |
+| `CloudAPI: ready` → `Local console ready` | 로컬 접속 준비 완료. 아직 VM은 0대다. |
+
+**도중에 멈추면** `first`를 다시 실행하지 않는다. 출력의 마지막 `=== 단계 ===`와 [재개표](errors-ko.qmd#resume)를 대조한다. 명령 자체는 이전 단계의 변경을 모두 되돌리지 않는다.
+
+## 3. 콘솔 연결과 인증 앱 등록 {#login}
+
+맥북 **새 탭 B**에서 실행하고 이 탭을 열어 둔다.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+bash get-started.sh tunnel
+```
+
+브라우저 주소창에 아래 주소를 직접 입력한다.
+
+```text
+http://127.0.0.1:18081/console/login
+```
+
+`operator`로 로그인한다. 계정 보안에서 현재 비밀번호를 입력하고 인증 앱을 등록한다. QR을 스캔하고 복구 코드 8개를 별도로 보관한다. 앱의 새 6자리 번호로 등록을 확인하고 로그아웃한다. 다시 로그인해 2단계 인증과 빈 목록을 확인한다. 외부 경로는 아직 열지 않는다.
+
+## 4. 개인 VM 한 대 생성과 시작 {#vm}
+
+**탭 A**로 돌아온다. 아래에서는 개인키를 새로 만들고, 공개키만 전달해 1 vCPU, 2 GiB, 디스크 20 GB인 일반 VM을 실제로 생성하고 켠다. 가상 네트워크 카드가 있는 운영자 개인 실습용이다. 기존 키가 있으면 덮어쓰지 않는다.
+
+```bash
+cd "$HOME/Projects/mini-cloud" &&
+test ! -e "$HOME/.ssh/vm-10_ed25519" &&
+test ! -e "$HOME/.ssh/vm-10_ed25519.pub" &&
+ssh-keygen -t ed25519 -a 64 -f "$HOME/.ssh/vm-10_ed25519" -C vmops@vm-10 &&
+ssh-keygen -lf "$HOME/.ssh/vm-10_ed25519.pub" &&
+/usr/bin/python3 -I -B first-vm.py --create-and-start
+```
+
+**정상 예시**　요청 ID 두 개는 다르다. 마지막 줄은 서버가 SSH에 응답한다는 뜻이다. 실제 로그인 시험은 다음 단계다.
+
+```text
+Create request: <생성 요청 UUID>
+Created vm-10 vz-<머신 ID>
+Start request: <시작 요청 UUID>
+vm-10  running  SSH ready
+```
+
+`Create request` 이후 연결이 끊기면 콘솔과 기록부터 확인한다. 새 요청을 반복하지 않는다. 키만 생성된 상태라면 VM 목록과 생성 기록을 확인한 후 마지막 Python 명령만 실행한다.
+
+## 5. 서버 지문 확인 및 로그인 {#connect}
+
+1. 콘솔에서 `vm-10`을 선택해 **중지**하고 `Stopped`가 될 때까지 기다린다. 첫 부팅이 끝난 뒤에만 호스트 키가 있다.
+2. 탭 A에서 아래 명령을 실행한다. 맥 미니에서 e2fsprogs 소스를 내려받아 검증하고 임시로 빌드한다. 꺼진 디스크에서 읽은 `ED25519 host fingerprint`를 보관한다.
+
+```bash
+bash examples/08-instance/host-fingerprint.sh vm-10
+```
+
+3. `vm-10`을 다시 시작한다. `Running`과 `SSH Ready`가 표시되면 **연결 → 최초 연결**에서 키 파일 이름 `vm-10_ed25519`를 확인한다. 명령을 복사해 탭 A에서 실행한다. 방금 보관한 **서버 지문**과 전체가 같을 때만 `yes`를 입력한다.
+4. 프롬프트가 `vmops@vm-10`으로 바뀌면 아래 명령을 실행한다.
+
+```bash
+whoami
+hostname
+nproc
+cloud-init status --wait --long
+```
+
+순서대로 `vmops`, `vm-10`, `1`과 `status: done`을 확인한다. `exit`로 Ubuntu에서 나온 뒤 [핵심 인수 시험](verify-ko.qmd#smoke)을 진행한다. 사용자 초대와 외부 주소는 [운영 가이드](operator-ko.qmd#https)에서 설정한다.
+
+::: {.guide-footer}
+[프로젝트 첫 화면](mini-cloud-ko.qmd)　 [검증표](verify-ko.qmd)　 [오류별 해결 방법](errors-ko.qmd)
+:::
